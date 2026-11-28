@@ -70,9 +70,97 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .location-strip .info-separator{color:#d0a3ad;font-size:14px}
 @media(max-width:600px){.location-strip{gap:6px 8px;font-size:11px;margin:8px auto 22px}.location-strip .info-separator{display:none}.location-strip span:not(.info-separator){padding:2px 0}}
 
+
+/* Rediseño visual senior: editorial cálido, limpio y mobile-first */
+:root{
+ --wine:#57263a;--wine2:#74374e;--rose:#ead0d5;--blush:#f8edef;
+ --cream:#fbf7f1;--ink:#30272a;--muted:#827579;--gold:#b98a50;
+ --line:#e9dedb;--green:#536b50;--shadow:0 18px 48px rgba(67,35,44,.09)
+}
+html{scroll-padding-top:20px}
+body{background:var(--cream);color:var(--ink);font-family:Inter,"Avenir Next",system-ui,-apple-system,sans-serif}
+body:before{display:none}
+.hero{
+ padding:44px 20px 48px;
+ background:linear-gradient(135deg,#3f1c2c 0%,#633047 56%,#895568 100%);
+}
+.hero:before,.hero:after{display:none}
+.brand-mark{width:auto;height:auto;border:0;background:none;box-shadow:none;border-radius:0;
+ font:italic 500 27px/1 Georgia,serif;letter-spacing:-1px;color:#e8c99e;margin-bottom:17px;padding:0}
+.brand-mark:after{display:none}
+.eyebrow{font-size:9px;letter-spacing:3.2px;color:#e7cda9}
+.hero h1{font:500 clamp(40px,7vw,62px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-1.1px;margin:13px 0 10px;text-shadow:none}
+.hero p{font-size:14px;letter-spacing:.25px;color:#f4e9e8;margin:0}
+.hero .since{display:inline-block;margin-top:22px;border:1px solid rgba(232,201,158,.45);border-radius:3px;padding:7px 13px;color:#e8c99e;font-size:9px;letter-spacing:2px;background:transparent}
+.wrap{width:min(1120px,100%);padding:0 22px}
+.location-strip{margin:0 auto;padding:17px 10px 4px;gap:8px 20px;color:#755b61;font-size:11px;font-weight:600}
+.location-strip .info-separator{color:#c4a4a5}
+.section-head{margin:36px 0 19px}
+.section-head h2{font:500 clamp(28px,4vw,36px)/1.12 Georgia,serif;letter-spacing:-.5px;color:var(--wine)}
+.section-head p{font-size:12px;line-height:1.65;color:var(--muted);max-width:570px}
+.menu-layout{grid-template-columns:minmax(0,1fr) 350px;gap:30px}
+.tabs{gap:7px;padding:3px 1px 17px}
+.tab{border:1px solid #e7d9d8;background:transparent;color:#6c4c55;border-radius:3px;padding:10px 15px;font-size:10px;letter-spacing:.35px;font-weight:750;box-shadow:none}
+.tab.active{background:var(--wine);border-color:var(--wine);color:#fff;box-shadow:0 5px 13px #57263a20}
+.grid{gap:13px}
+.product{border:1px solid var(--line);border-radius:5px;background:#fffdfa;padding:18px;box-shadow:0 5px 17px rgba(67,35,44,.035);transition:transform .2s,box-shadow .2s}
+.product:after{display:none}
+.product:hover{transform:translateY(-2px);border-color:#d9c2c3;box-shadow:0 12px 24px rgba(67,35,44,.08)}
+.product-top{border-bottom:1px solid #f0e8e5;padding-bottom:9px}
+.product-kicker{font-size:8px;letter-spacing:1.7px;color:#9b727a}
+.product-top span[aria-hidden="true"]{display:none}
+.product h3{font:500 19px/1.22 Georgia,serif;color:var(--wine);margin:13px 0 7px}
+.description{font-size:11px;line-height:1.55;color:#827579;min-height:34px}
+.price{background:transparent;border:0;border-radius:0;padding:0;margin:13px 0 10px;color:var(--wine);font:600 22px/1 Georgia,serif}
+.field-label{font-size:9px;letter-spacing:.3px;color:#76636a;margin:9px 0 5px}
+.choice,.input{border:1px solid #e7dcda;background:#fff;border-radius:3px;padding:10px 11px;font-size:11px}
+.choice:focus,.input:focus{outline:2px solid #d8b6bd;outline-offset:1px}
+.add{border-radius:3px;background:var(--wine);box-shadow:none;padding:12px 13px;font-size:10px;letter-spacing:.3px;text-transform:uppercase}
+.add:hover{background:var(--wine2)}
+.quote{background:#f7edef;color:var(--wine);border:1px solid #ead8dc}
+.cart-panel{border:1px solid var(--line);border-radius:5px;box-shadow:var(--shadow);background:#fffdfa}
+.cart-head{background:#f5ecea;border-bottom:1px solid var(--line);padding:18px 20px}
+.cart-head h3,.checkout h4{font:500 23px Georgia,serif;color:var(--wine)}
+.count{background:var(--wine);border-radius:3px}
+.cart-body{padding:17px 19px}
+.empty{padding:22px 8px;color:#8b7c7d;font-size:11px}
+.empty .basket{display:none}
+.cart-item{padding:12px 0;border-color:#f0e8e5}
+.cart-item-title{font-size:11px}
+.qty button{border-radius:3px}
+.checkout h4{font-size:20px;margin:0 0 13px}
+.hint{background:#faf3e8;border:1px solid #eadcc5;border-radius:3px;color:#70552f;font-size:10px;line-height:1.5}
+.submit{background:var(--green);border-radius:3px;box-shadow:none;text-transform:uppercase;letter-spacing:.45px;font-size:10px;padding:14px}
+.fine{font-size:9px;line-height:1.5;color:#8b7c7d}
+.trust{margin:34px 0 42px;gap:12px}
+.trust div{border:1px solid var(--line);border-radius:3px;background:#fffdfa;box-shadow:none;padding:15px;font-size:10px}
+.trust b{font:500 15px Georgia,serif;color:var(--wine)}
+.footer{margin-top:20px;background:#3f1c2c;padding:30px 18px}
+.footer strong{font:500 25px Georgia,serif;letter-spacing:.2px}
+.footer a{color:#e8c99e}
+.toast{border-radius:3px;background:#302329}
+@media(max-width:760px){
+ .hero{padding:36px 16px 39px}
+ .wrap{padding:0 15px}
+ .menu-layout{grid-template-columns:1fr;gap:19px}
+ .cart-panel{position:static}
+ .section-head{margin:28px 0 16px}
+ .section-head h2{font-size:29px}
+ .location-strip{padding-top:14px;gap:6px 12px}
+ .tabs{margin-right:-15px;padding-right:15px}
+}
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr}
+ .product{padding:16px}
+ .description{min-height:0}
+ .trust{grid-template-columns:1fr}
+ .hero h1{font-size:42px}
+ .location-strip .info-separator{display:none}
+}
+
 </style></head>
 <body>
-<header class="hero"><div class="brand-mark" aria-label="Monograma de Postres Amada">PA</div><div class="eyebrow">Un detalle dulce para cada momento</div><h1>Postres Amada</h1><p>Hecho con amor, para endulzar tu día</p><div class="since">Desde 1995 · Repostería artesanal · Tultepec</div></header>
+<header class="hero"><div class="brand-mark" aria-label="Postres Amada">P A</div><div class="eyebrow">Un detalle dulce para cada momento</div><h1>Postres Amada</h1><p>Hecho con amor, para endulzar tu día</p><div class="since">Desde 1995 · Repostería artesanal · Tultepec</div></header>
 <div class="wrap">
 <div class="location-strip" aria-label="Información de ubicación y entrega"><span>📍 Tultepec Centro</span><span class="info-separator">•</span><span>Entrega a domicilio en Tultepec: $25</span><span class="info-separator">•</span><span>Recoge en tienda: sin costo</span></div>
 <div class="section-head"><div><h2>Un antojo para cada momento</h2><p>Descubre nuestros postres, gelatinas y pasteles. Elige tus favoritos y arma tu pedido.</p></div></div>
@@ -82,7 +170,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <label class="field-label" for="delivery">¿Cómo lo recibes?</label><select class="input" id="delivery"><option value="pickup">Recojo en tienda · Gratis</option><option value="delivery">Entrega a domicilio · $25 (solo Tultepec)</option></select><input class="input hidden" id="address" placeholder="Calle, número y colonia en Tultepec" autocomplete="street-address">
 <label class="field-label" for="payment">Forma de pago</label><select class="input" id="payment"><option value="cash">Efectivo</option><option value="transfer">Transferencia bancaria</option></select>
 <div id="cashnote" class="hint">Por favor pagar con monto exacto ya que el repartidor no trae cambio, gracias.</div><div id="transfernote" class="hint hidden">Al enviar tu pedido, comparte tu comprobante por WhatsApp con la dueña. El depósito se verifica antes de preparar.</div>
-<textarea class="input" id="notes" placeholder="Notas adicionales (opcional)"></textarea><button class="submit" id="send" type="button">Enviar pedido por WhatsApp</button><p class="fine">Tu pedido queda pendiente de aprobación. La preparación inicia cuando la dueña confirme tu pedido y, si corresponde, el pago.</p></div></div></aside></div>
+<textarea class="input" id="notes" placeholder="Notas adicionales (opcional)"></textarea><button class="submit" id="send" type="button">Enviar pedido por WhatsApp</button></div></div></aside></div>
 
 </div><footer class="footer"><strong>Postres Amada</strong>Desde 1995 · Hecho con amor, para endulzar tu día<br><a href="https://wa.me/5215536387475" target="_blank" rel="noopener">WhatsApp 55 3638 7475</a></footer><div class="toast" id="toast"></div>
 <script>
