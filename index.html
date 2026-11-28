@@ -59,11 +59,22 @@ body{background:radial-gradient(ellipse at 8% 28%,#fff0e8 0,transparent 26%),var
 @media(max-width:760px){.hero{padding:38px 15px 50px}.hero:before{left:12px;bottom:7px}.hero:after{right:8px;bottom:0}.menu-layout{gap:20px}.grid{gap:12px}}
 @media(max-width:420px){.product{padding:16px}.product h3{font-size:18px}.section-head{margin-top:27px}.location-strip{gap:7px}.pill{font-size:11px;padding:8px 11px}}
 
+
+/* Ajustes solicitados: marca, fotografía en marca de agua e información sin apariencia de botón */
+body{position:relative}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,248,239,.91),rgba(255,248,239,.91)),url("https://images.unsplash.com/photo-1536599524557-5f784dd53282?auto=format&fit=crop&w=2200&q=80");background-size:cover;background-position:center;background-attachment:fixed;opacity:.95}
+.brand-mark{font-family:Georgia,serif;font-style:italic;font-weight:700;letter-spacing:-5px;padding-right:5px;color:#f5d8b1;border:1.5px solid #e8cba4;position:relative}
+.brand-mark:after{content:"";position:absolute;inset:5px;border:1px solid #e8cba477;border-radius:50%}
+.location-strip{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:-5px auto 28px;position:relative;color:#76515b;font-size:12px;font-weight:600;text-align:center}
+.location-strip span{display:inline-block;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.location-strip .info-separator{color:#d0a3ad;font-size:14px}
+@media(max-width:600px){.location-strip{gap:6px 8px;font-size:11px;margin:8px auto 22px}.location-strip .info-separator{display:none}.location-strip span:not(.info-separator){padding:2px 0}}
+
 </style></head>
 <body>
-<header class="hero"><div class="brand-mark">🍰</div><div class="eyebrow">Un detalle dulce para cada momento</div><h1>Postres Amada</h1><p>Hecho con amor, para endulzar tu día</p><div class="since">Desde 1995 · Repostería artesanal · Tultepec</div></header>
+<header class="hero"><div class="brand-mark" aria-label="Monograma de Postres Amada">PA</div><div class="eyebrow">Un detalle dulce para cada momento</div><h1>Postres Amada</h1><p>Hecho con amor, para endulzar tu día</p><div class="since">Desde 1995 · Repostería artesanal · Tultepec</div></header>
 <div class="wrap">
-<div class="location-strip"><div class="pill">📍 <strong>Tultepec Centro</strong></div><div class="pill">🛵 Entrega local <strong>$25</strong></div><div class="pill">🏡 Recoge en tienda <strong>Gratis</strong></div></div>
+<div class="location-strip" aria-label="Información de ubicación y entrega"><span>📍 Tultepec Centro</span><span class="info-separator">•</span><span>Entrega a domicilio en Tultepec: $25</span><span class="info-separator">•</span><span>Recoge en tienda: sin costo</span></div>
 <div class="section-head"><div><h2>Un antojo para cada momento</h2><p>Descubre nuestros postres, gelatinas y pasteles. Elige tus favoritos y arma tu pedido.</p></div></div>
 <div class="menu-layout"><section class="menu-main"><div id="status" class="status">Cargando nuestro menú…</div><nav class="tabs" id="tabs"></nav><section class="grid" id="products"></section></section>
 <aside class="cart-panel" id="cart"><div class="cart-head"><h3>Tu pedido</h3><span class="count" id="count">0</span></div><div class="cart-body"><div id="cartitems"><div class="empty"><div class="basket">🧁</div>Tu carrito está esperando algo delicioso.</div></div><div class="summary"><div class="sumrow"><span>Subtotal</span><b id="subtotal">$0</b></div><div class="sumrow"><span>Entrega</span><b id="deliveryfee">$0</b></div><div class="sumrow total"><span>Total</span><span id="total">$0</span></div></div>
