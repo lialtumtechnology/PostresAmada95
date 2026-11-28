@@ -1,0 +1,8 @@
+name = "postres-amada-api"
+main = "worker.js"
+compatibility_date = "2026-11-28"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "postres-amada-db"
+database_id = "159bd141-ec90-487d-9016-8ca356dfac5c"
