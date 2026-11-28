@@ -158,6 +158,96 @@ body:before{display:none}
  .location-strip .info-separator{display:none}
 }
 
+
+/* Dirección creativa 2: pastel boutique, color y profundidad */
+:root{
+ --rose:#f5c9d5;--mint:#b9e4d7;--magenta:#d83b83;--cocoa:#684637;
+ --cream:#fffaf5;--ink:#3e302d;--muted:#887873;--line:#f0e2dc;
+ --wine:#743b50;--shadow:0 12px 28px rgba(89,53,58,.10)
+}
+body{background:linear-gradient(180deg,#fffaf5 0%,#fff7f4 50%,#f8f1e9 100%);color:var(--ink)}
+body:before{display:none}
+.hero{
+ min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:48px 20px 54px;
+ background:
+ linear-gradient(90deg,rgba(65,35,43,.86) 0%,rgba(85,39,58,.72) 48%,rgba(85,39,58,.18) 100%),
+ url("https://recettetarte.fr/media/recettes/layer-cake-fraise.webp") center 46%/cover no-repeat;
+ text-align:center;isolation:isolate
+}
+.hero:before,.hero:after{display:none}
+.brand-mark{width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;
+ color:#ffe1e9;font:italic 500 24px Georgia,serif;letter-spacing:1px;margin:0 auto 15px;padding:0}
+.brand-mark:after{display:none}
+.eyebrow{color:#f8d5e2;letter-spacing:3px;font-size:9px}
+.hero h1{font:500 clamp(43px,8vw,68px)/1 Georgia,serif;color:#fff;margin:12px 0;text-shadow:0 4px 18px #35121f70;letter-spacing:-1px}
+.hero p{color:#fff4f1;font-size:15px;text-shadow:0 2px 9px #35121f80}
+.hero .since{margin-top:19px;padding:8px 15px;border-radius:30px;border:1px solid #f5d4d9a6;background:#ffffff18;color:#ffe3d0;font-size:9px;letter-spacing:1.8px}
+.wrap{width:min(1160px,100%);padding:0 22px}
+.location-strip{margin:0 auto;padding:17px 10px 3px;color:var(--cocoa);font-weight:700;gap:8px 17px}
+.location-strip .info-separator{color:var(--magenta)}
+.section-head{margin:36px 0 18px}
+.section-head h2{font:500 clamp(29px,4vw,39px)/1.1 Georgia,serif;color:var(--cocoa)}
+.section-head p{font-size:13px;color:#8c7772;line-height:1.65}
+.menu-layout{grid-template-columns:minmax(0,1fr) 350px;gap:28px}
+.tabs{gap:10px;padding:5px 2px 18px}
+.tab{border:0;border-radius:13px;background:#f7e5e8;color:#75485a;padding:11px 17px;font-size:11px;font-weight:800;box-shadow:0 4px 0 #e6c8ce,0 7px 13px #8a526012;transition:transform .15s,box-shadow .15s}
+.tab:nth-child(2){background:#dff2eb;color:#35685a;box-shadow:0 4px 0 #b5d9cd,0 7px 13px #35685a12}
+.tab:nth-child(3){background:#f8e2ef;color:#a52e68;box-shadow:0 4px 0 #e8bfd3,0 7px 13px #a52e6812}
+.tab:nth-child(4){background:#f0e3d8;color:#704b37;box-shadow:0 4px 0 #d9c1ad,0 7px 13px #704b3712}
+.tab.active{transform:translateY(2px);background:#d83b83;color:white;box-shadow:0 2px 0 #a82662,0 4px 9px #a8266230;border:0}
+.grid{gap:15px}
+.product{position:relative;border:1px solid #f0e2dc;border-radius:18px;background:#fff;padding:18px;box-shadow:0 7px 0 #f0e5df,0 12px 24px #6846370c;transition:transform .18s,box-shadow .18s}
+.product:after{display:none}
+.product:hover{transform:translateY(-3px);box-shadow:0 10px 0 #f0e5df,0 18px 28px #68463718}
+.product-top{border:0;padding:0}
+.product-kicker{font-size:9px;letter-spacing:1.4px;color:#b45a7c;font-weight:800}
+.product h3{font:600 20px/1.18 Georgia,serif;color:var(--cocoa);margin:12px 0 7px}
+.description{font-size:12px;line-height:1.5;color:#8b7973;min-height:36px}
+.price{display:inline-flex;align-self:flex-start;background:#fff0f4;color:#bd2e70;border:0;border-radius:11px;padding:7px 12px;margin:13px 0 11px;font:700 22px Georgia,serif;box-shadow:inset 0 -2px 0 #f3d2de}
+.choice,.input{border:1.5px solid #eadbd6;background:#fffdfb;border-radius:11px;padding:11px 12px;font-size:12px}
+.choice:focus,.input:focus{outline:3px solid #f4c9d8;outline-offset:1px}
+.add{margin-top:auto;border:0;border-radius:13px;background:linear-gradient(180deg,#ec6ba4 0%,#d83b83 100%);color:#fff;padding:13px 14px;font-size:11px;font-weight:850;letter-spacing:.3px;box-shadow:0 5px 0 #a82662,0 9px 14px #a8266228;transition:transform .12s,box-shadow .12s}
+.add:hover{background:linear-gradient(180deg,#f17db1,#d83b83);transform:translateY(-1px);box-shadow:0 6px 0 #a82662,0 11px 16px #a8266230}
+.add:active{transform:translateY(3px);box-shadow:0 2px 0 #a82662}
+.quote{background:linear-gradient(180deg,#bfe9dc,#8ccdb9);color:#285e50;box-shadow:0 5px 0 #68a994,0 9px 14px #3c806b22}
+.cart-panel{border:1px solid #eeded8;border-radius:19px;background:#fff;box-shadow:0 10px 0 #f0e5df,0 18px 34px #68463712}
+.cart-head{background:linear-gradient(110deg,#fbe3e9,#e1f4ed);padding:19px;border-bottom:1px solid #f0e2dc}
+.cart-head h3,.checkout h4{font:500 23px Georgia,serif;color:var(--cocoa)}
+.count{background:var(--magenta);border-radius:9px;box-shadow:0 3px 0 #a82662}
+.cart-body{padding:18px}
+.empty{font-size:12px;color:#9b8580;padding:24px 8px}
+.empty .basket{display:block;font-size:29px;filter:drop-shadow(0 3px 0 #e9d7d1)}
+.qty button{border:0;background:#e2f3ed;color:#35685a;border-radius:8px;box-shadow:0 2px 0 #b6d7cc;font-weight:900}
+.checkout h4{font-size:21px}
+.hint{border-radius:11px;background:#fff5df;border-color:#f0dfb5;color:#72572f}
+.submit{border:0;border-radius:13px;background:linear-gradient(180deg,#91d7c2,#59b59b);color:#244f43;box-shadow:0 5px 0 #398c75,0 9px 14px #398c7528;font-size:11px;font-weight:900;letter-spacing:.4px;padding:14px}
+.submit:active{transform:translateY(3px);box-shadow:0 2px 0 #398c75}
+.trust{gap:13px;margin:35px 0 44px}
+.trust div{border:1px solid #f0e2dc;border-radius:15px;background:#fff;padding:17px 13px;box-shadow:0 5px 0 #f0e5df;font-size:11px}
+.trust b{font:600 16px Georgia,serif;color:var(--cocoa)}
+.footer{background:linear-gradient(120deg,#553b35,#754a50);padding:32px 18px}
+.footer strong{font:500 27px Georgia,serif}
+.footer a{color:#f8d6df}
+.toast{border-radius:13px;background:#684637}
+@media(max-width:760px){
+ .hero{min-height:310px;padding:38px 17px 43px;background-position:58% center}
+ .wrap{padding:0 15px}
+ .menu-layout{grid-template-columns:1fr;gap:20px}
+ .cart-panel{position:static}
+ .section-head{margin:28px 0 16px}
+ .section-head h2{font-size:30px}
+ .tabs{margin-right:-15px;padding-right:15px}
+}
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr}
+ .product{padding:17px}
+ .description{min-height:0}
+ .hero h1{font-size:44px}
+ .location-strip{gap:5px 9px;font-size:10px}
+ .location-strip .info-separator{display:none}
+}
+
 </style></head>
 <body>
 <header class="hero"><div class="brand-mark" aria-label="Postres Amada">P A</div><div class="eyebrow">Un detalle dulce para cada momento</div><h1>Postres Amada</h1><p>Hecho con amor, para endulzar tu día</p><div class="since">Desde 1995 · Repostería artesanal · Tultepec</div></header>
