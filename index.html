@@ -937,4 +937,63 @@ else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
 if(window.renderCart)window.renderCart();
 },true);
 });
+</script><script>
+const SUPABASE_URL = 'https://abudiawqfkvafypkniqd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s';
+window.addEventListener('load', function(){
+  var b = document.getElementById('send');
+  if(!b) return;
+  var n = b.cloneNode(true);
+  b.replaceWith(n);
+  n.textContent = '✅ Confirmar pedido';
+  n.addEventListener('click', async function(){
+    var nombre = document.getElementById('customer').value.trim();
+    var telefono = document.getElementById('phone').value.trim();
+    var delivery = document.getElementById('delivery').value;
+    var pago = document.getElementById('payment').value;
+    if(!nombre || !telefono) return alert('Escribe tu nombre y teléfono.');
+    var fullAddr = '';
+    if(delivery === 'delivery'){
+      var calle = document.getElementById('calle').value.trim();
+      var numero = document.getElementById('numero').value.trim();
+      var colonia = document.getElementById('colonia').value.trim();
+      var cp = document.getElementById('cp').value.trim();
+      if(!calle || !numero || !colonia || !cp) return alert('Para envío llena Calle, Número, Colonia y CP.');
+      var nn = parseInt(cp,10);
+      if(isNaN(nn) || nn < 54960 || nn > 54990) return alert('Solo Tultepec 54960-54990. Elige Recojo en remolque.');
+      fullAddr = 'Calle '+calle+' #'+numero+', Col. '+colonia+', Tultepec, CP '+cp;
+    }
+    var total = document.getElementById('total') ? document.getElementById('total').textContent : '';
+    var pedido = {
+      nombre: nombre,
+      telefono: telefono,
+      items: cart,
+      total: total,
+      entrega: delivery === 'delivery' ? 'A domicilio: '+fullAddr : 'Recojo en remolque',
+      pago: pago === 'cash' ? 'Efectivo' : 'Transferencia',
+      estado: 'nuevo'
+    };
+    n.textContent = 'Enviando...';
+    n.disabled = true;
+    try{
+      var res = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
+        method: 'POST',
+        headers: {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer '+SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation'},
+        body: JSON.stringify(pedido)
+      });
+      if(!res.ok) throw new Error('Error');
+      var data = await res.json();
+      var num = data[0].id;
+      alert('¡Listo! Tu pedido #' + num + ' ya le llegó a Repostería Amada. Te van a confirmar por teléfono.');
+      cart.length = 0;
+      if(window.renderCart) window.renderCart();
+      var cartEl = document.getElementById('cart');
+      if(cartEl) cartEl.classList.remove('open');
+    }catch(e){
+      alert('Hubo un error, intenta de nuevo. Si sigue fallando, mándanos WhatsApp.');
+    }
+    n.textContent = '✅ Confirmar pedido';
+    n.disabled = false;
+  });
+});
 </script></body></html>
