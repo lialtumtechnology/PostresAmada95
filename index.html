@@ -1082,4 +1082,71 @@ document.body.style.overflow='hidden';
 });
 }
 });
+</script><script>
+window.addEventListener('load',function(){
+var oldModal=document.getElementById('modal-products');
+if(!oldModal)return;
+var newModal=oldModal.cloneNode(true);
+oldModal.replaceWith(newModal);
+newModal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+e.preventDefault();e.stopPropagation();
+var card=btn.closest('[data-product]');
+if(!card)return;
+var prod=card.querySelector('h3')?card.querySelector('h3').textContent.trim():'Producto';
+var low=prod.toLowerCase();
+var esCharola3=low.indexOf('charola')!==-1&&(low.indexOf('3')!==-1||low.indexOf('tres')!==-1);
+var esCharolaGrande=low.indexOf('charola')!==-1&&low.indexOf('grande')!==-1;
+var priceText=card.querySelector('.price')?card.querySelector('.price').textContent:'0';
+var price=parseFloat(priceText.replace(/[^0-9.]/g,''))||0;
+var topping=card.querySelector('.topping')?card.querySelector('.topping').value:'';
+var extraRaw=card.querySelector('.extra')?card.querySelector('.extra').value:'';
+var extraCost=0;var extraLabel='';
+if(extraRaw){
+var m=extraRaw.match(/\+\$(\d+)/);
+if(m)extraCost=parseInt(m[1],10);
+else if(extraRaw.trim()!=='')extraCost=5;
+extraLabel=extraRaw.replace(/\(\+\$\d+\)/,'').trim();
+}
+price=price+extraCost;
+var fullName=prod;
+if(esCharola3||esCharolaGrande){
+var sabores=[];
+card.querySelectorAll('.tray-ingredient').forEach(function(sel){
+var v=sel.value.trim();
+if(v) sabores.push(v);
+});
+if(sabores.length===0){
+card.querySelectorAll('select').forEach(function(sel){
+if(sel.classList.contains('topping')||sel.classList.contains('extra'))return;
+var v=sel.value.trim();
+if(v) sabores.push(v);
+});
+}
+fullName=(esCharola3?'Charola de 3':'Charola grande')+' · '+sabores.join(' + ');
+}else{
+var cat=document.getElementById('modal-title')?document.getElementById('modal-title').textContent.trim():'';
+if(cat&&prod.toLowerCase().indexOf(cat.toLowerCase().split(' ')[0])===-1){
+if(/fresas/i.test(cat))fullName='Fresas '+prod;
+else if(/gelatina/i.test(cat))fullName='Gelatina '+prod;
+else fullName=cat+' '+prod;
+}
+}
+fullName=fullName+(topping?' · '+topping:'')+(extraLabel?' · Extra '+extraLabel+' (+$'+extraCost+')':'');
+var oldItem=cart.find(function(x){return x.key===fullName||x.name===fullName;});
+if(oldItem){oldItem.qty++;}
+else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
+if(window.renderCart)window.renderCart();
+setTimeout(function(){
+var sec=document.getElementById('section-modal');
+if(sec){sec.classList.remove('open');sec.setAttribute('aria-hidden','true');}
+document.body.style.overflow='';
+var cartEl=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cartEl)cartEl.classList.add('open');
+if(back)back.classList.add('visible');
+},200);
+},true);
+});
 </script></body></html>
