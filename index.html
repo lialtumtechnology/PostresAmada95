@@ -834,4 +834,28 @@ if(window.renderCart)window.renderCart();
 if(window.cart)window.cart.length=0;
 if(window.renderCart)window.renderCart();
 });
+</script><script>
+window.addEventListener('load',function(){
+var modal=document.getElementById('modal-products');
+if(!modal)return;
+modal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+setTimeout(function(){
+// Cierra la ventana de postres
+var sec=document.getElementById('section-modal');
+if(sec){sec.classList.remove('open');sec.setAttribute('aria-hidden','true');}
+document.body.style.overflow='';
+// Abre el carrito en vivo
+var cart=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cart)cart.classList.add('open');
+if(back)back.classList.add('visible');
+document.body.classList.add('cart-open');
+// Quita el pop-up viejo si estorba
+var pop=document.getElementById('popup-pedido');
+if(pop)pop.style.display='none';
+},350);
+},true);
+});
 </script></body></html>
