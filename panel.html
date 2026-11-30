@@ -218,4 +218,16 @@ setTimeout(function(){
     });
   }, 2000);
 }, 1500);
+</script><script>
+setTimeout(function(){
+  var btn = document.getElementById('btn-limpiar');
+  if(!btn) return;
+  // Si la URL no tiene ?admin=1, esconde el botón
+  if(window.location.search.indexOf('admin=1') === -1){
+    btn.style.display = 'none';
+  } else {
+    btn.style.display = 'block';
+    btn.textContent = '🧹 Limpiar todo (solo admin)';
+  }
+}, 2000);
 </script></body></html>
