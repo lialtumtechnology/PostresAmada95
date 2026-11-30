@@ -996,4 +996,90 @@ window.addEventListener('load', function(){
     n.disabled = false;
   });
 });
+</script><script>
+window.addEventListener('load',function(){
+var oldModal=document.getElementById('modal-products');
+if(oldModal){
+var newModal=oldModal.cloneNode(true);
+oldModal.replaceWith(newModal);
+newModal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+e.preventDefault();e.stopPropagation();
+var card=btn.closest('[data-product]');
+if(!card)return;
+var prod=card.querySelector('h3')?card.querySelector('h3').textContent.trim():'Producto';
+var esCharola3=/charola de 3/i.test(prod);
+var esCharolaGrande=/charola grande/i.test(prod);
+var priceText=card.querySelector('.price')?card.querySelector('.price').textContent:'0';
+var price=parseFloat(priceText.replace(/[^0-9.]/g,''))||0;
+var topping=card.querySelector('.topping')?card.querySelector('.topping').value:'';
+var extraRaw=card.querySelector('.extra')?card.querySelector('.extra').value:'';
+var extraCost=0;var extraLabel='';
+if(extraRaw){
+var m=extraRaw.match(/\+\$(\d+)/);
+if(m)extraCost=parseInt(m[1],10);
+else if(extraRaw.trim()!=='')extraCost=5;
+extraLabel=extraRaw.replace(/\(\+\$\d+\)/,'').trim();
+}
+price=price+extraCost;
+var fullName=prod;
+if(esCharola3||esCharolaGrande){
+var sabores=[];
+card.querySelectorAll('select').forEach(function(sel){
+if(sel.classList.contains('topping')||sel.classList.contains('extra'))return;
+var v=sel.value.trim();
+if(v&&v.toLowerCase()!=='selecciona'&&v.toLowerCase()!=='elige')sabores.push(v);
+});
+fullName=(esCharola3?'Charola de 3':'Charola grande')+' · '+sabores.join(' + ');
+}else{
+var cat=document.getElementById('modal-title')?document.getElementById('modal-title').textContent.trim():'';
+if(cat&&prod.toLowerCase().indexOf(cat.toLowerCase().split(' ')[0])===-1){
+if(/fresas/i.test(cat))fullName='Fresas '+prod;
+else if(/gelatina/i.test(cat))fullName='Gelatina '+prod;
+else fullName=cat+' '+prod;
+}
+}
+fullName=fullName+(topping?' · '+topping:'')+(extraLabel?' · Extra '+extraLabel+' (+$'+extraCost+')':'');
+var oldItem=cart.find(function(x){return x.key===fullName||x.name===fullName;});
+if(oldItem){oldItem.qty++;}
+else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
+if(window.renderCart)window.renderCart();
+// ABRE EL CARRITO EN VIVO
+setTimeout(function(){
+var sec=document.getElementById('section-modal');
+if(sec){sec.classList.remove('open');sec.setAttribute('aria-hidden','true');}
+document.body.style.overflow='';
+var cartEl=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cartEl)cartEl.classList.add('open');
+if(back)back.classList.add('visible');
+var pop=document.getElementById('popup-pedido');
+if(pop)pop.style.display='none';
+},200);
+},true);
+}
+// BOTÓN SEGUIR ESCOGIENDO
+var cont=document.getElementById('continueCheckout');
+if(cont&&!document.getElementById('seguir-mas')){
+var btn2=document.createElement('button');
+btn2.id='seguir-mas';
+btn2.type='button';
+btn2.textContent='➕ Seguir escogiendo más postres';
+btn2.style='width:100%;padding:14px;border:0;border-radius:12px;background:#f7edf0;color:#4a1230;font-weight:800;font-size:16px;margin:10px 0';
+cont.parentNode.insertBefore(btn2,cont);
+btn2.addEventListener('click',function(){
+var cartEl=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cartEl)cartEl.classList.remove('open');
+if(back)back.classList.remove('visible');
+document.body.classList.remove('cart-open');
+var checkout=document.getElementById('checkout');
+if(checkout)checkout.classList.add('hidden');
+var sec=document.getElementById('section-modal');
+if(sec){sec.classList.add('open');sec.setAttribute('aria-hidden','false');}
+document.body.style.overflow='hidden';
+});
+}
+});
 </script></body></html>
