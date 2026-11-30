@@ -858,4 +858,31 @@ if(pop)pop.style.display='none';
 },350);
 },true);
 });
+</script><script>
+window.addEventListener('load',function(){
+var cont=document.getElementById('continueCheckout');
+if(!cont)return;
+if(document.getElementById('seguir-mas'))return;
+var btn=document.createElement('button');
+btn.id='seguir-mas';
+btn.type='button';
+btn.textContent='➕ Seguir escogiendo más postres';
+btn.style='width:100%;padding:14px;border:0;border-radius:12px;background:#f7edf0;color:#4a1230;font-weight:800;font-size:16px;margin:10px 0';
+cont.parentNode.insertBefore(btn,cont);
+btn.addEventListener('click',function(){
+// Cierra el carrito
+var cart=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cart)cart.classList.remove('open');
+if(back)back.classList.remove('visible');
+document.body.classList.remove('cart-open');
+// Esconde el checkout por si estaba abierto
+var checkout=document.getElementById('checkout');
+if(checkout)checkout.classList.add('hidden');
+// Vuelve a abrir la ventana de postres
+var sec=document.getElementById('section-modal');
+if(sec){sec.classList.add('open');sec.setAttribute('aria-hidden','false');}
+document.body.style.overflow='hidden';
+});
+});
 </script></body></html>
