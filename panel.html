@@ -142,4 +142,17 @@ async function revisarSonido(){
 }
 setTimeout(function(){ revisarSonido(); }, 2000);
 setInterval(revisarSonido, 10000);
+</script><script>
+setInterval(function(){
+  var titulo = document.querySelector('#pedidos-supabase h2');
+  if(titulo) titulo.textContent = '🍰 Pedidos nuevos';
+  var subt = document.querySelector('#pedidos-supabase p');
+  if(subt && subt.textContent.indexOf('Estos son') !== -1) subt.style.display = 'none';
+  var caja = document.getElementById('pedidos-supabase');
+  if(caja){
+    caja.style.border = 'none';
+    caja.style.boxShadow = '0 4px 18px rgba(0,0,0,.08)';
+    caja.style.background = '#fff';
+  }
+}, 1000);
 </script></body></html>
