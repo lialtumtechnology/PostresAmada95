@@ -64,4 +64,32 @@ async function cargarPedidos(){
 }
 cargarPedidos();
 setInterval(cargarPedidos, 10000);
+</script><script>
+const SUPABASE_URL = 'https://abudiawqfkvafypkniqd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s';
+async function cargarPedidos(){
+  try{
+    var res = await fetch(SUPABASE_URL + '/rest/v1/pedidos?order=created_at.desc&limit=20', {
+      headers: {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer '+SUPABASE_KEY}
+    });
+    var pedidos = await res.json();
+    var box = document.getElementById('lista-pedidos');
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'lista-pedidos';
+      box.style = 'padding:16px';
+      document.body.prepend(box);
+    }
+    var nuevos = pedidos.filter(p => p.estado === 'nuevo').length;
+    if(nuevos > 0) document.title = '('+nuevos+') Pedido nuevo - Amada';
+    box.innerHTML = '<h2 style="text-align:center">Pedidos ('+pedidos.length+')</h2>' + pedidos.map(p => {
+      var items = (p.items||[]).map(i => '<li>'+i.qty+' x '+i.name+' - $'+(i.price*i.qty)+'</li>').join('');
+      return '<div style="background:#fff;border-radius:14px;padding:14px;margin:10px 0;text-align:left;border:1px solid #eee"><b>Pedido #'+p.id+' - '+p.estado.toUpperCase()+'</b><br><small>'+new Date(p.created_at).toLocaleString('es-MX')+'</small><br><b>'+p.nombre+'</b> - '+p.telefono+'<br>'+p.entrega+'<br>Pago: '+p.pago+'<br><b>'+p.total+'</b><ul>'+items+'</ul></div>';
+    }).join('') || '<p>Sin pedidos todavía.</p>';
+  }catch(e){
+    console.log('Error panel', e);
+  }
+}
+cargarPedidos();
+setInterval(cargarPedidos, 10000);
 </script></body></html>
