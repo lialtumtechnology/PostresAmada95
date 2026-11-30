@@ -118,4 +118,28 @@ async function cargarSupabaseAhora(){
 }
 setTimeout(cargarSupabaseAhora, 1000);
 setInterval(cargarSupabaseAhora, 10000);
+</script><script>
+let ultimoTotal = 0;
+async function revisarSonido(){
+  try{
+    var res = await fetch('https://abudiawqfkvafypkniqd.supabase.co/rest/v1/pedidos?select=id&order=created_at.desc&limit=1', {
+      headers: {'apikey': 'sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s', 'Authorization': 'Bearer sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s'}
+    });
+    var datos = await res.json();
+    if(datos.length > 0){
+      var ultimoId = datos[0].id;
+      if(ultimoTotal !== 0 && ultimoId > ultimoTotal){
+        // Sonido de pedido nuevo
+        var audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+        audio.play().catch(()=>{});
+        // Vibra en celular si se puede
+        if(navigator.vibrate) navigator.vibrate([200,100,200]);
+        alert('🔔 ¡Pedido nuevo! Revisa el panel');
+      }
+      ultimoTotal = ultimoId;
+    }
+  }catch(e){}
+}
+setTimeout(function(){ revisarSonido(); }, 2000);
+setInterval(revisarSonido, 10000);
 </script></body></html>
