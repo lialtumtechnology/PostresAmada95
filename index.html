@@ -461,6 +461,15 @@ async function placeOrder(){
 }
 init();
 </script><script>
+window.addEventListener('load',function(){
 var h=document.querySelector('.hero');
-if(h){h.style.setProperty('background','linear-gradient(180deg,rgba(43,10,24,.45),rgba(43,10,24,.60)),url(hero-fresa.jpg) center 38%/cover no-repeat #542236','important');}
+if(!h)return;
+h.querySelectorAll('img').forEach(function(i){i.remove();});
+var l=document.createElement('img');
+l.src='https://raw.githubusercontent.com/lialtumtechnology/PostresAmada95/main/logo-amada.png';
+l.alt='';
+l.style='width:min(280px,72vw);height:auto;display:block;margin:0 auto 10px';
+h.prepend(l);
+h.style.setProperty('background','linear-gradient(180deg,rgba(43,10,24,.45),rgba(43,10,24,.60)),url(https://raw.githubusercontent.com/lialtumtechnology/PostresAmada95/main/hero-fresa.jpg) center 38%/cover no-repeat #542236','important');
+});
 </script></body></html>
