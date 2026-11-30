@@ -537,4 +537,24 @@ document.body.classList.add('cart-open');
 document.getElementById('popup-seguir').onclick=function(){pop.style.display='none';};
 pop.addEventListener('click',function(e){if(e.target===pop)pop.style.display='none';});
 });
+</script><script>
+window.addEventListener('load',function(){
+var modal=document.getElementById('modal-products');
+if(!modal)return;
+modal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+var card=btn.closest('[data-product]');
+var hidden=document.getElementById('products');
+if(hidden&&card){
+hidden.innerHTML='';
+hidden.appendChild(card.cloneNode(true));
+}
+setTimeout(function(){
+if(document.getElementById('count').textContent==='0'&&window.addItem){
+window.addItem(Number(btn.getAttribute('data-add')));
+}
+},50);
+},true);
+});
 </script></body></html>
