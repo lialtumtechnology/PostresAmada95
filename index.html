@@ -593,4 +593,145 @@ pop.style.display='flex';
 },200);
 },true);
 });
+</script><script>
+window.addEventListener('load',function(){
+/* 1) LOGO + FONDO MARCA DE AGUA + QUITAR TEXTO REPETIDO + CENTRAR TEXTO DE ABAJO */
+var h=document.querySelector('.hero');
+if(h){
+var s=document.createElement('style');
+s.textContent='.hero::before,.hero::after{background:none!important} .wrap{text-align:center!important} .wrap h2{font-size:28px!important;line-height:1.2} .wrap p{font-size:18px!important;line-height:1.5;max-width:520px;margin:10px auto}';
+document.head.appendChild(s);
+h.style.position='relative';h.style.overflow='hidden';
+var old=h.querySelector('.fondo-fresa');if(old)old.remove();
+var img=document.createElement('img');
+img.className='fondo-fresa';
+img.src='hero-fresa.jpeg';
+img.style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0.18';
+h.prepend(img);
+h.querySelectorAll('img').forEach(function(im){
+if(!im.classList.contains('fondo-fresa')){
+im.src='logo-amada.png';
+im.style='width:min(280px,72vw);height:auto;display:block;margin:0 auto 10px;position:relative;z-index:2';
+}});
+h.querySelectorAll('h1,p,div').forEach(function(el){el.style.position='relative';el.style.zIndex='2';});
+var t=h.querySelector('h1');if(t)t.style.display='none';
+}
+/* 2) CARRITO: AGREGAR VARIOS PRODUCTOS DIFERENTES + POP-UP */
+var modal=document.getElementById('modal-products');
+if(modal){
+modal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+e.preventDefault();e.stopPropagation();
+var card=btn.closest('[data-product]');
+if(!card)return;
+var name=card.querySelector('h3')?card.querySelector('h3').textContent.trim():'Producto';
+var priceText=card.querySelector('.price')?card.querySelector('.price').textContent:'0';
+var price=parseFloat(priceText.replace(/[^0-9.]/g,''))||0;
+var variant=card.querySelector('.variant')?card.querySelector('.variant').value:'';
+var variety=card.querySelector('.variety')?card.querySelector('.variety').value:'';
+var topping=card.querySelector('.topping')?card.querySelector('.topping').value:'';
+var extra=card.querySelector('.extra')?card.querySelector('.extra').value:'';
+var mousse=card.querySelector('.mousse')?card.querySelector('.mousse').value:'';
+var cakeFlavor=card.querySelector('.cake-flavor')?card.querySelector('.cake-flavor').value:'';
+var fullName=name+(variant?' · '+variant:'')+(variety?' · '+variety:'')+(cakeFlavor?' · '+cakeFlavor:'')+(mousse?' · Mousse '+mousse:'')+(topping?' · '+topping:'')+(extra?' · Extra '+extra:'');
+var oldItem=cart.find(function(x){return x.key===fullName||x.name===fullName;});
+if(oldItem){oldItem.qty++;}
+else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
+if(window.renderCart)window.renderCart();
+setTimeout(function(){
+var count=document.getElementById('count')?document.getElementById('count').textContent:'0';
+var total=document.getElementById('total')?document.getElementById('total').textContent:'';
+var pop=document.getElementById('popup-pedido');
+if(!pop){
+pop=document.createElement('div');
+pop.id='popup-pedido';
+pop.style='display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:20px';
+pop.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;color:#4a1230"><h3>✅ Agregado al pedido</h3><p id="popup-text"></p><button id="popup-ver" style="width:100%;padding:14px;border:0;border-radius:12px;background:#c2185b;color:#fff;font-weight:800;font-size:17px;margin-top:10px">Ver mi pedido</button><button id="popup-seguir" style="width:100%;padding:12px;border:0;border-radius:12px;background:#f7edf0;color:#4a1230;font-weight:700;font-size:15px;margin-top:8px">Seguir comprando</button></div>';
+document.body.appendChild(pop);
+document.getElementById('popup-ver').onclick=function(){pop.style.display='none';var c=document.getElementById('cart');var b=document.getElementById('cartBackdrop');if(c)c.classList.add('open');if(b)b.classList.add('visible');};
+document.getElementById('popup-seguir').onclick=function(){pop.style.display='none';};
+pop.addEventListener('click',function(ev){if(ev.target===pop)pop.style.display='none';});
+}
+document.getElementById('popup-text').textContent='Ya llevas '+count+' producto(s). Total: '+total;
+pop.style.display='flex';
+},200);
+},true);
+}
+/* 3) DOMICILIO: CALLE, NÚMERO, COLONIA, CP + VALIDAR TULTEPEC 54960-54990 */
+var addr=document.getElementById('address');
+if(addr){
+var box=document.createElement('div');
+box.id='campos-domicilio';
+box.style='display:none';
+box.innerHTML='<input class="input" id="calle" placeholder="Calle" style="margin-top:8px"><input class="input" id="numero" placeholder="Número" style="margin-top:8px"><input class="input" id="colonia" placeholder="Colonia" style="margin-top:8px"><input class="input" id="cp" placeholder="Código Postal (ej. 54960)" inputmode="numeric" maxlength="5" style="margin-top:8px"><p id="cp-msg" style="font-size:13px;color:#c2185b;margin:6px 0 0;display:none"></p>';
+addr.parentNode.insertBefore(box,addr.nextSibling);
+addr.style.display='none';
+var delivery=document.getElementById('delivery');
+function toggleDom(){
+var esDom=delivery.value==='delivery';
+box.style.display=esDom?'block':'none';
+}
+delivery.addEventListener('change',toggleDom);
+toggleDom();
+var cpInput=document.getElementById('cp');
+cpInput.addEventListener('input',function(){
+var cp=cpInput.value.trim();
+var msg=document.getElementById('cp-msg');
+if(cp.length===5){
+var n=parseInt(cp,10);
+if(isNaN(n)||n<54960||n>54990){
+msg.textContent='Ese CP '+cp+' no es de Tultepec. Solo entregamos en Tultepec (54960 al 54990). Elige Recojo en remolque.';
+msg.style.display='block';msg.style.color='#c2185b';
+}else{
+msg.textContent='✅ CP '+cp+' sí es de Tultepec, sí entregamos ahí.';
+msg.style.display='block';msg.style.color='#2e7d32';
+}
+}else{msg.style.display='none';}
+});
+}
+/* 4) ENVIAR POR WHATSAPP: MENSAJE COMPLETO CON LISTA + DIRECCIÓN COMPLETA */
+var b=document.getElementById('send');
+if(b){
+var n=b.cloneNode(true);
+b.replaceWith(n);
+n.addEventListener('click',function(){
+var name=document.getElementById('customer').value.trim();
+var phone=document.getElementById('phone').value.trim();
+var delivery2=document.getElementById('delivery').value;
+var payment=document.getElementById('payment').value;
+if(!name||!phone)return alert('Escribe tu nombre y teléfono.');
+var fullAddr='';
+if(delivery2==='delivery'){
+var calle=document.getElementById('calle').value.trim();
+var numero=document.getElementById('numero').value.trim();
+var colonia=document.getElementById('colonia').value.trim();
+var cp=document.getElementById('cp').value.trim();
+if(!calle||!numero||!colonia||!cp){alert('Para envío a domicilio llena Calle, Número, Colonia y Código Postal.');return;}
+var nn=parseInt(cp,10);
+if(isNaN(nn)||nn<54960||nn>54990){alert('Solo entregamos en Tultepec, 5 km alrededor del centro (CP 54960 al 54990). Tu CP '+cp+' no está en zona. Elige Recojo en remolque.');return;}
+fullAddr='Calle '+calle+' #'+numero+', Col. '+colonia+', Tultepec, CP '+cp;
+}
+var lines=cart.map(function(x){
+var nm=x.name;
+['Chocolate duro','Chocolate líquido','Lechera'].forEach(function(tp){
+if(nm.indexOf(tp)!==-1&&nm.indexOf('con topping')===-1){
+nm=nm.replace(' · '+tp,' · con topping de '+tp);
+}
+});
+var pref='×';
+if(/charola/i.test(nm))pref='charola de';
+else if(/fresas|vaso/i.test(nm))pref='vaso de';
+else if(/gelatina|mousse|flan/i.test(nm))pref='rebanada de';
+else if(/pastel|tarta/i.test(nm))pref='rebanada de';
+else pref='×';
+if(pref==='×')return x.qty+' × '+nm+' - $'+(x.price*x.qty);
+return x.qty+' '+pref+' '+nm+' - $'+(x.price*x.qty);
+});
+var total=document.getElementById('total')?document.getElementById('total').textContent:'';
+var msg='Hola, soy '+name+'. Por favor quiero:\n'+lines.join('\n')+'\nTotal: '+total+'\nEntrega: '+(delivery2==='delivery'?'A domicilio en Tultepec: '+fullAddr:'Recojo en remolque')+'\nPago: '+(payment==='cash'?'Efectivo':'Transferencia')+'\nTel: '+phone;
+window.location.href='https://wa.me/525652913020?text='+encodeURIComponent(msg);
+});
+}
+});
 </script></body></html>
