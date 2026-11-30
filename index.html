@@ -509,4 +509,32 @@ var msg='Hola, soy '+name+'. Pedido Repostería Amada. Total: '+total+'. Tel: '+
 window.location.href='https://wa.me/525652913020?text='+encodeURIComponent(msg);
 });
 });
+</script><script>
+window.addEventListener('load',function(){
+var pop=document.createElement('div');
+pop.id='popup-pedido';
+pop.style='display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:20px';
+pop.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;color:#4a1230"><h3 style="margin:0 0 8px">✅ Agregado al pedido</h3><p id="popup-text" style="font-size:17px;line-height:1.4"></p><button id="popup-ver" style="width:100%;padding:14px;border:0;border-radius:12px;background:#c2185b;color:#fff;font-weight:800;font-size:17px;margin-top:10px">Ver mi pedido</button><button id="popup-seguir" style="width:100%;padding:12px;border:0;border-radius:12px;background:#f7edf0;color:#4a1230;font-weight:700;font-size:15px;margin-top:8px">Seguir comprando</button></div>';
+document.body.appendChild(pop);
+function mostrar(){
+var count=document.getElementById('count')?document.getElementById('count').textContent:'0';
+var total=document.getElementById('total')?document.getElementById('total').textContent:'';
+document.getElementById('popup-text').textContent='Ya llevas '+count+' producto(s) en tu pedido. Total: '+total;
+pop.style.display='flex';
+}
+document.body.addEventListener('click',function(e){
+var b=e.target.closest('[data-add]');
+if(b){setTimeout(mostrar,400);}
+});
+document.getElementById('popup-ver').onclick=function(){
+pop.style.display='none';
+var cart=document.getElementById('cart');
+var back=document.getElementById('cartBackdrop');
+if(cart)cart.classList.add('open');
+if(back)back.classList.add('visible');
+document.body.classList.add('cart-open');
+};
+document.getElementById('popup-seguir').onclick=function(){pop.style.display='none';};
+pop.addEventListener('click',function(e){if(e.target===pop)pop.style.display='none';});
+});
 </script></body></html>
