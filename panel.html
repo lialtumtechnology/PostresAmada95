@@ -98,23 +98,18 @@ async function cargar(){
       var items = (p.items||[]).map(i => '<li>'+i.qty+' x '+i.name+' - $'+(i.price*i.qty)+'</li>').join('');
       var tel = (p.telefono||'').replace(/[^0-9]/g,'');
       if(tel.length===10) tel = '52'+tel;
-      var waMsg = encodeURIComponent('Hola ' + p.nombre + ' 👋 Soy de Repostería Amada. Tu pedido #' + p.id + ' está confirmado. ' + p.total + '. ' + p.entrega + '. ¡Gracias!');
-      var waLink = 'https://wa.me/' + tel + '?text=' + waMsg;
       var mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.entrega);
       var botones = '';
       if(rolActual==='duena'){
         botones = '<div style="margin-top:10px">'
           + '<button class="btn-chico btn-verde" onclick="confirmarPedido('+p.id+',\''+p.nombre+'\',\''+tel+'\')">✅ Confirmar pedido</button>'
-          + '<button class="btn-chico btn-azul" onclick="enviarPedido('+p.id+',\''+p.nombre+'\',\''+tel+'\')">🚀 Enviar pedido</button>'
-          + '<button class="btn-chico" onclick="confirmarCliente('+p.id+',\''+p.nombre+'\',\''+tel+'\')">💬 Confirmar al cliente</button>'
-          + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
-          + '<button class="btn-chico btn-gris" onclick="cambiarEstado('+p.id+',\'cancelado\')">Cancelar</button>'
-          + '</div>';
+          + '<button class="btn-chico btn-gris" onclick="cancelarPedido('+p.id+',\''+p.nombre+'\',\''+tel+'\')">❌ Cancelar</button>'
+          + '</div><p style="font-size:12px;color:#888;margin:6px 0 0">Dueña: solo aceptas o cancelas. Lo demás lo hace el repartidor.</p>';
       } else {
         botones = '<div style="margin-top:10px">'
           + '<a href="tel:'+tel+'" style="text-decoration:none"><button class="btn-chico btn-azul" type="button">📞 Llamar al cliente</button></a>'
           + '<a href="'+mapsLink+'" target="_blank" style="text-decoration:none"><button class="btn-chico btn-gris" type="button">📍 Cómo llegar</button></a>'
-          + '<button class="btn-chico btn-verde" onclick="cambiarEstado('+p.id+',\'en_proceso\')">🚀 Voy en camino</button>'
+          + '<button class="btn-chico btn-verde" onclick="voyEnCamino('+p.id+',\''+p.nombre+'\',\''+tel+'\')">🚀 Voy en camino</button>'
           + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
           + '</div>';
       }
@@ -133,13 +128,15 @@ function confirmarPedido(id, nombre, tel){
   var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Soy de Repostería Amada. Tu pedido #' + id + ' ya está confirmado. Lo estamos preparando. ¡Gracias!');
   window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
 }
-function enviarPedido(id, nombre, tel){
-  cambiarEstado(id, 'en_proceso');
-  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Tu pedido #' + id + ' de Repostería Amada ya va en camino. ¡Gracias!');
+function cancelarPedido(id, nombre, tel){
+  if(!confirm('¿Seguro que quieres cancelar este pedido?')) return;
+  cambiarEstado(id, 'cancelado');
+  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Soy de Repostería Amada. Te aviso que tu pedido #' + id + ' tuvo que cancelarse. Perdón por eso, si quieres lo volvemos a agendar.');
   window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
 }
-function confirmarCliente(id, nombre, tel){
-  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Soy de Repostería Amada. Te confirmo tu pedido #' + id + '. ¿Todo bien con tu pedido?');
+function voyEnCamino(id, nombre, tel){
+  cambiarEstado(id, 'en_proceso');
+  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Tu pedido #' + id + ' de Repostería Amada ya va en camino. ¡Gracias!');
   window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
 }
 document.getElementById('btn-limpiar').addEventListener('click', async function(){
