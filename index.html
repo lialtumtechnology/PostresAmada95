@@ -462,16 +462,9 @@ async function placeOrder(){
 init();
 </script><script>
 window.addEventListener('load',function(){
-var h=document.querySelector('.hero');if(!h)return;
-var s=document.createElement('style');
-s.textContent='.hero::before,.hero::after{background:none!important} .hero>*{position:relative;z-index:2}';
-document.head.appendChild(s);
-h.style.position='relative';h.style.overflow='hidden';
-var old=h.querySelector('.fondo-fresa');if(old)old.remove();
-var img=document.createElement('img');
-img.className='fondo-fresa';
-img.src='hero-fresa.jpeg';
-img.style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.95';
-h.prepend(img);
+var img=document.querySelector('.fondo-fresa');
+if(img){img.style.opacity='0.18';}
+var h=document.querySelector('.hero');
+if(h){h.style.background='#fff5f8';}
 });
 </script></body></html>
