@@ -12,8 +12,10 @@ h1{font-size:22px;margin:0;display:flex;justify-content:space-between;align-item
 .pedido{background:#fff5f8;border-radius:14px;padding:12px;margin:12px 0}
 input,select{width:100%;box-sizing:border-box;padding:14px;border:1px solid #e8b4c8;border-radius:12px;font-size:16px;margin:8px 0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#c2185b;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
-.btn-chico{width:auto;padding:8px 14px;font-size:13px;margin:4px 4px 0 0}
+.btn-chico{width:auto;padding:10px 12px;font-size:13px;margin:4px 4px 0 0}
 .btn-gris{background:#f7edf0;color:#4a1230}
+.btn-verde{background:#e8f5e9;color:#2e7d32}
+.btn-azul{background:#e3f2fd;color:#1565c0}
 #btn-limpiar{display:none;width:100%;padding:12px;border:0;border-radius:12px;background:#fff;color:#c2185b;font-weight:800;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.1);margin:12px 0;cursor:pointer}
 body.admin #btn-limpiar{display:block}
 #login{max-width:380px;margin:30px auto;text-align:center}
@@ -38,7 +40,7 @@ body.admin #btn-limpiar{display:block}
 <p id="bienvenida" style="font-size:14px;color:#888;margin:8px 0 0"></p>
 <button id="btn-limpiar">🧹 Limpiar pedidos de prueba (solo dueña)</button>
 <div id="lista"></div>
-<div style="font-size:12px;color:#888;text-align:center;margin-top:8px">🔔 Deja esta página abierta con volumen para escuchar cuando llegue un pedido nuevo. Se actualiza sola cada 10 segundos.</div>
+<div style="font-size:12px;color:#888;text-align:center;margin-top:8px">🔔 Deja esta página abierta con volumen para escuchar cuando llegue un pedido nuevo.</div>
 <button id="btn-salir" style="background:#f7edf0;color:#4a1230;margin-top:12px">Salir</button>
 </div>
 <script>
@@ -55,7 +57,7 @@ function entrar(){
   var pin = document.getElementById('pin').value.trim();
   if(!nombre){ document.getElementById('error').textContent = 'Escribe tu nombre.'; return; }
   var bueno = (rol==='duena' && pin===PIN_DUENA) || (rol==='repartidor' && pin===PIN_REPARTIDOR);
-  if(!bueno){ document.getElementById('error').textContent = 'PIN incorrecto para ese rol. Intenta de nuevo.'; return; }
+  if(!bueno){ document.getElementById('error').textContent = 'PIN incorrecto para ese rol.'; return; }
   rolActual = rol; nombreActual = nombre;
   sessionStorage.setItem('amada_rol', rol);
   sessionStorage.setItem('amada_nombre', nombre);
@@ -94,11 +96,27 @@ async function cargar(){
     primeraVez = false;
     document.getElementById('lista').innerHTML = pedidos.map(p => {
       var items = (p.items||[]).map(i => '<li>'+i.qty+' x '+i.name+' - $'+(i.price*i.qty)+'</li>').join('');
+      var tel = (p.telefono||'').replace(/[^0-9]/g,'');
+      if(tel.length===10) tel = '52'+tel;
+      var waMsg = encodeURIComponent('Hola ' + p.nombre + ' 👋 Soy de Repostería Amada. Tu pedido #' + p.id + ' está confirmado. ' + p.total + '. ' + p.entrega + '. ¡Gracias!');
+      var waLink = 'https://wa.me/' + tel + '?text=' + waMsg;
+      var mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.entrega);
       var botones = '';
       if(rolActual==='duena'){
-        botones = '<div><button class="btn-chico" onclick="cambiarEstado('+p.id+',\'en_proceso\')">En proceso</button><button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">Entregado</button><button class="btn-chico btn-gris" onclick="cambiarEstado('+p.id+',\'cancelado\')">Cancelar</button></div>';
+        botones = '<div style="margin-top:10px">'
+          + '<button class="btn-chico btn-verde" onclick="confirmarPedido('+p.id+',\''+p.nombre+'\',\''+tel+'\')">✅ Confirmar pedido</button>'
+          + '<button class="btn-chico btn-azul" onclick="enviarPedido('+p.id+',\''+p.nombre+'\',\''+tel+'\')">🚀 Enviar pedido</button>'
+          + '<button class="btn-chico" onclick="confirmarCliente('+p.id+',\''+p.nombre+'\',\''+tel+'\')">💬 Confirmar al cliente</button>'
+          + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
+          + '<button class="btn-chico btn-gris" onclick="cambiarEstado('+p.id+',\'cancelado\')">Cancelar</button>'
+          + '</div>';
       } else {
-        botones = '<div><button class="btn-chico" onclick="cambiarEstado('+p.id+',\'en_proceso\')">Voy en camino</button><button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">Entregado</button></div>';
+        botones = '<div style="margin-top:10px">'
+          + '<a href="tel:'+tel+'" style="text-decoration:none"><button class="btn-chico btn-azul" type="button">📞 Llamar al cliente</button></a>'
+          + '<a href="'+mapsLink+'" target="_blank" style="text-decoration:none"><button class="btn-chico btn-gris" type="button">📍 Cómo llegar</button></a>'
+          + '<button class="btn-chico btn-verde" onclick="cambiarEstado('+p.id+',\'en_proceso\')">🚀 Voy en camino</button>'
+          + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
+          + '</div>';
       }
       return '<div class="pedido"><div style="display:flex;justify-content:space-between"><b>Pedido #'+p.id+' - '+p.estado.toUpperCase()+'</b><small>'+new Date(p.created_at).toLocaleString('es-MX')+'</small></div><div style="margin:6px 0"><b>'+p.nombre+'</b> · '+p.telefono+'</div><div style="font-size:13px;color:#555">'+p.entrega+'<br>Pago: '+p.pago+'</div><div style="margin-top:8px;font-weight:800">'+p.total+'</div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">'+items+'</ul>'+botones+'</div>';
     }).join('') || '<p style="text-align:center;color:#888">Sin pedidos todavía.</p>';
@@ -109,6 +127,20 @@ async function cambiarEstado(id, estado){
     await fetch(SUPABASE_URL + '/rest/v1/pedidos?id=eq.'+id, {method:'PATCH', headers:{'apikey': SUPABASE_KEY, 'Authorization': 'Bearer '+SUPABASE_KEY, 'Content-Type':'application/json', 'Prefer':'return=representation'}, body: JSON.stringify({estado: estado})});
     cargar();
   }catch(e){}
+}
+function confirmarPedido(id, nombre, tel){
+  cambiarEstado(id, 'confirmado');
+  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Soy de Repostería Amada. Tu pedido #' + id + ' ya está confirmado. Lo estamos preparando. ¡Gracias!');
+  window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
+}
+function enviarPedido(id, nombre, tel){
+  cambiarEstado(id, 'en_proceso');
+  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Tu pedido #' + id + ' de Repostería Amada ya va en camino. ¡Gracias!');
+  window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
+}
+function confirmarCliente(id, nombre, tel){
+  var msg = encodeURIComponent('Hola ' + nombre + ' 👋 Soy de Repostería Amada. Te confirmo tu pedido #' + id + '. ¿Todo bien con tu pedido?');
+  window.open('https://wa.me/' + tel + '?text=' + msg, '_blank');
 }
 document.getElementById('btn-limpiar').addEventListener('click', async function(){
   if(rolActual!=='duena'){ alert('Solo la dueña puede limpiar.'); return; }
