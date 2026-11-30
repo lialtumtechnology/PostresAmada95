@@ -230,4 +230,25 @@ setTimeout(function(){
     btn.textContent = '🧹 Limpiar todo (solo admin)';
   }
 }, 2000);
+</script><style>
+#btn-limpiar{display:none !important;}
+body.admin #btn-limpiar{display:block !important;}
+#pedidos-supabase{scroll-margin-top:0;}
+</style>
+<script>
+if(window.location.search.indexOf('admin=1') !== -1){
+  document.body.classList.add('admin');
+}
+// Ya no deja que el cuadrito salte
+setInterval(function(){
+  var caja = document.getElementById('pedidos-supabase');
+  if(caja){
+    caja.style.transform = 'none';
+  }
+  // Si no es admin, esconde el botón al instante, sin esperar
+  if(window.location.search.indexOf('admin=1') === -1){
+    var b = document.getElementById('btn-limpiar');
+    if(b) b.style.display = 'none';
+  }
+}, 500);
 </script></body></html>
