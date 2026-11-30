@@ -41,4 +41,27 @@ $("loginForm").addEventListener("submit",login);$("refresh").addEventListener("c
 $("toggleCourier").addEventListener("click",()=>$("courierForm").classList.toggle("hidden"));
 $("courierForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api("/api/couriers",{method:"POST",body:JSON.stringify({name:$("courierName").value.trim(),pin:$("courierPin").value})});$("courierMessage").textContent="Acceso creado. Comparte sus datos de acceso de forma privada.";e.target.reset();await loadCouriers()}catch(err){$("courierMessage").textContent=err.message}finally{b.disabled=false}});
 restore();
+</script><script>
+const SUPABASE_URL = 'https://abudiawqfkvafypkniqd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s';
+async function cargarPedidos(){
+  var res = await fetch(SUPABASE_URL + '/rest/v1/pedidos?order=created_at.desc&limit=20', {
+    headers: {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer '+SUPABASE_KEY}
+  });
+  var pedidos = await res.json();
+  var box = document.getElementById('lista-pedidos');
+  if(!box) return;
+  var nuevos = pedidos.filter(p => p.estado === 'nuevo').length;
+  document.title = nuevos > 0 ? '('+nuevos+') Pedido nuevo - Amada' : 'Panel - Amada';
+  if(nuevos > 0){
+    var audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+    audio.play().catch(()=>{});
+  }
+  box.innerHTML = pedidos.map(p => {
+    var items = (p.items||[]).map(i => '<li>'+i.qty+' x '+i.name+' - $'+(i.price*i.qty)+'</li>').join('');
+    return '<div style="background:#fff;border-radius:14px;padding:14px;margin:10px 0;text-align:left"><b>Pedido #'+p.id+' - '+p.estado.toUpperCase()+'</b><br><small>'+new Date(p.created_at).toLocaleString('es-MX')+'</small><br><b>'+p.nombre+'</b> - '+p.telefono+'<br>'+p.entrega+'<br>Pago: '+p.pago+'<br><b>'+p.total+'</b><ul>'+items+'</ul></div>';
+  }).join('') || '<p>Sin pedidos todavía.</p>';
+}
+cargarPedidos();
+setInterval(cargarPedidos, 10000);
 </script></body></html>
