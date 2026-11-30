@@ -462,9 +462,22 @@ async function placeOrder(){
 init();
 </script><script>
 window.addEventListener('load',function(){
-var img=document.querySelector('.fondo-fresa');
-if(img){img.style.opacity='0.18';}
-var h=document.querySelector('.hero');
-if(h){h.style.background='#fff5f8';}
+var h=document.querySelector('.hero');if(!h)return;
+var s=document.createElement('style');
+s.textContent='.hero::before,.hero::after{background:none!important}';
+document.head.appendChild(s);
+h.style.position='relative';h.style.overflow='hidden';
+var old=h.querySelector('.fondo-fresa');if(old)old.remove();
+var img=document.createElement('img');
+img.className='fondo-fresa';
+img.src='hero-fresa.jpeg';
+img.style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0.18';
+h.prepend(img);
+h.querySelectorAll('img').forEach(function(im){
+if(!im.classList.contains('fondo-fresa')){
+im.src='logo-amada.png';
+im.style='width:min(280px,72vw);height:auto;display:block;margin:0 auto 10px;position:relative;z-index:2';
+}});
+h.querySelectorAll('h1,p,div').forEach(function(el){el.style.position='relative';el.style.zIndex='2';});
 });
 </script></body></html>
