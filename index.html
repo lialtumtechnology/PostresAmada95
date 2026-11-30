@@ -557,4 +557,40 @@ window.addItem(Number(btn.getAttribute('data-add')));
 },50);
 },true);
 });
+</script><script>
+window.addEventListener('load',function(){
+var modal=document.getElementById('modal-products');
+if(!modal)return;
+modal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+e.preventDefault();e.stopPropagation();
+var card=btn.closest('[data-product]');
+if(!card)return;
+var name=card.querySelector('h3')?card.querySelector('h3').textContent.trim():'Producto';
+var priceText=card.querySelector('.price')?card.querySelector('.price').textContent:'0';
+var price=parseFloat(priceText.replace(/[^0-9.]/g,''))||0;
+var variant=card.querySelector('.variant')?card.querySelector('.variant').value:'';
+var variety=card.querySelector('.variety')?card.querySelector('.variety').value:'';
+var topping=card.querySelector('.topping')?card.querySelector('.topping').value:'';
+var extra=card.querySelector('.extra')?card.querySelector('.extra').value:'';
+var mousse=card.querySelector('.mousse')?card.querySelector('.mousse').value:'';
+var cakeFlavor=card.querySelector('.cake-flavor')?card.querySelector('.cake-flavor').value:'';
+var fullName=name+(variant?' · '+variant:'')+(variety?' · '+variety:'')+(cakeFlavor?' · '+cakeFlavor:'')+(mousse?' · Mousse '+mousse:'')+(topping?' · '+topping:'')+(extra?' · Extra '+extra:'');
+var old=cart.find(function(x){return x.key===fullName||x.name===fullName;});
+if(old){old.qty++;}
+else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
+if(window.renderCart)window.renderCart();
+setTimeout(function(){
+var count=document.getElementById('count')?document.getElementById('count').textContent:'0';
+var total=document.getElementById('total')?document.getElementById('total').textContent:'';
+var pop=document.getElementById('popup-pedido');
+if(pop){
+var txt=document.getElementById('popup-text');
+if(txt)txt.textContent='Ya llevas '+count+' producto(s). Total: '+total;
+pop.style.display='flex';
+}
+},200);
+},true);
+});
 </script></body></html>
