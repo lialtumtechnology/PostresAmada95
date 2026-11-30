@@ -78,6 +78,18 @@ var n = sessionStorage.getItem('amada_nombre');
 if(r && n){ rolActual=r; nombreActual=n; mostrarPanel(); }
 let ultimoId = 0;
 let primeraVez = true;
+function direccionLimpia(entrega){
+  var d = (entrega||'').toString();
+  if(d.toLowerCase().indexOf('recojo') !== -1 || d.toLowerCase().indexOf('remolque') !== -1){
+    return 'Repostería Amada, Tultepec Centro, Estado de México';
+  }
+  d = d.split('Pago:')[0];
+  d = d.split('Pago')[0];
+  d = d.replace(/Entrega:?/gi,'').replace(/Domicilio/gi,'').replace(/a domicilio/gi,'').trim();
+  d = d.replace(/^[,\s]+/, '').trim();
+  if(!d) d = entrega;
+  return d + ', Tultepec, Estado de México';
+}
 async function cargar(){
   try{
     var res = await fetch(SUPABASE_URL + '/rest/v1/pedidos?order=created_at.desc&limit=20', {headers:{'apikey': SUPABASE_KEY, 'Authorization': 'Bearer '+SUPABASE_KEY}});
@@ -98,7 +110,8 @@ async function cargar(){
       var items = (p.items||[]).map(i => '<li>'+i.qty+' x '+i.name+' - $'+(i.price*i.qty)+'</li>').join('');
       var tel = (p.telefono||'').replace(/[^0-9]/g,'');
       if(tel.length===10) tel = '52'+tel;
-      var mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.entrega);
+      var dirLimpia = direccionLimpia(p.entrega);
+      var mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dirLimpia);
       var botones = '';
       if(rolActual==='duena'){
         botones = '<div style="margin-top:10px">'
@@ -111,7 +124,7 @@ async function cargar(){
           + '<a href="'+mapsLink+'" target="_blank" style="text-decoration:none"><button class="btn-chico btn-gris" type="button">📍 Cómo llegar</button></a>'
           + '<button class="btn-chico btn-verde" onclick="voyEnCamino('+p.id+',\''+p.nombre+'\',\''+tel+'\')">🚀 Voy en camino</button>'
           + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
-          + '</div>';
+          + '</div><p style="font-size:12px;color:#888;margin:6px 0 0">Destino: '+dirLimpia+'</p>';
       }
       return '<div class="pedido"><div style="display:flex;justify-content:space-between"><b>Pedido #'+p.id+' - '+p.estado.toUpperCase()+'</b><small>'+new Date(p.created_at).toLocaleString('es-MX')+'</small></div><div style="margin:6px 0"><b>'+p.nombre+'</b> · '+p.telefono+'</div><div style="font-size:13px;color:#555">'+p.entrega+'<br>Pago: '+p.pago+'</div><div style="margin-top:8px;font-weight:800">'+p.total+'</div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">'+items+'</ul>'+botones+'</div>';
     }).join('') || '<p style="text-align:center;color:#888">Sin pedidos todavía.</p>';
