@@ -16,6 +16,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#c2185b;co
 .btn-gris{background:#f7edf0;color:#4a1230}
 .btn-verde{background:#e8f5e9;color:#2e7d32}
 .btn-azul{background:#e3f2fd;color:#1565c0}
+.btn-waze{background:#e0f7ff;color:#0066cc}
 #btn-limpiar{display:none;width:100%;padding:12px;border:0;border-radius:12px;background:#fff;color:#c2185b;font-weight:800;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.1);margin:12px 0;cursor:pointer}
 body.admin #btn-limpiar{display:block}
 #login{max-width:380px;margin:30px auto;text-align:center}
@@ -86,9 +87,18 @@ function direccionLimpia(entrega){
   d = d.split('Pago:')[0].split('Pago')[0];
   d = d.replace(/Entrega:?/gi,'').replace(/Domicilio/gi,'').replace(/a domicilio/gi,'').trim();
   d = d.replace(/^[\s,]+/, '').trim();
+  // FIX: quita el # porque Google Maps no entiende "#2", lo entiende como "2"
+  d = d.replace(/#/g, '').replace(/No\.?\s*/gi, '').trim();
+  d = d.replace(/\s+/g, ' ');
   if(!d) d = entrega;
-  // Asegura que lleve Tultepec y CP si ya lo trae no lo duplica
   if(d.toLowerCase().indexOf('tultepec') === -1) d = d + ', Tultepec, Estado de México';
+  return d;
+}
+function direccionSinNumero(entrega){
+  // Para cuando Google no tiene el número, busca solo calle + colonia
+  var d = direccionLimpia(entrega);
+  // quita el número de casa (ej. "Narciso Mendoza 2" -> "Narciso Mendoza")
+  d = d.replace(/\s\d+\s*,/, ',').replace(/\s\d+$/, '');
   return d;
 }
 async function cargar(){
@@ -112,8 +122,10 @@ async function cargar(){
       var tel = (p.telefono||'').replace(/[^0-9]/g,'');
       if(tel.length===10) tel = '52'+tel;
       var dirLimpia = direccionLimpia(p.entrega);
-      // FIX: usar dir/?api=1&destination= para que Maps lo tome como DESTINO y no lo parta en 2 campos
+      var dirSinNum = direccionSinNumero(p.entrega);
       var mapsLink = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dirLimpia);
+      var mapsSinNum = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dirSinNum);
+      var wazeLink = 'https://waze.com/ul?q=' + encodeURIComponent(dirLimpia);
       var botones = '';
       if(rolActual==='duena'){
         botones = '<div style="margin-top:10px">'
@@ -124,9 +136,10 @@ async function cargar(){
         botones = '<div style="margin-top:10px">'
           + '<a href="tel:'+tel+'" style="text-decoration:none"><button class="btn-chico btn-azul" type="button">📞 Llamar al cliente</button></a>'
           + '<a href="'+mapsLink+'" target="_blank" style="text-decoration:none"><button class="btn-chico btn-gris" type="button">📍 Cómo llegar</button></a>'
+          + '<a href="'+wazeLink+'" target="_blank" style="text-decoration:none"><button class="btn-chico btn-waze" type="button">🚗 Waze</button></a>'
           + '<button class="btn-chico btn-verde" onclick="voyEnCamino('+p.id+',\''+p.nombre+'\',\''+tel+'\')">🚀 Voy en camino</button>'
           + '<button class="btn-chico" onclick="cambiarEstado('+p.id+',\'entregado\')">📦 Entregado</button>'
-          + '</div><p style="font-size:12px;color:#888;margin:6px 0 0">Destino: '+dirLimpia+'</p>';
+          + '</div><p style="font-size:12px;color:#888;margin:6px 0 0">Destino: '+dirLimpia+'<br>Si Maps dice "No se encuentra", dale a <a href="'+mapsSinNum+'" target="_blank">Buscar solo la calle</a> o a Waze, y si no, llama al cliente.</p>';
       }
       return '<div class="pedido"><div style="display:flex;justify-content:space-between"><b>Pedido #'+p.id+' - '+p.estado.toUpperCase()+'</b><small>'+new Date(p.created_at).toLocaleString('es-MX')+'</small></div><div style="margin:6px 0"><b>'+p.nombre+'</b> · '+p.telefono+'</div><div style="font-size:13px;color:#555">'+p.entrega+'<br>Pago: '+p.pago+'</div><div style="margin-top:8px;font-weight:800">'+p.total+'</div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">'+items+'</ul>'+botones+'</div>';
     }).join('') || '<p style="text-align:center;color:#888">Sin pedidos todavía.</p>';
