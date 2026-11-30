@@ -179,4 +179,43 @@ setTimeout(function(){
     }
   });
 }, 1500);
+</script><script>
+setTimeout(function(){
+  var viejo = document.getElementById('btn-limpiar');
+  if(viejo) viejo.remove();
+  var btn = document.createElement('button');
+  btn.id = 'btn-limpiar';
+  btn.textContent = '🧹 Limpiar todo (pruebas y cancelados)';
+  btn.style = 'display:block;margin:12px auto;padding:12px 18px;border:0;border-radius:12px;background:#fff;color:#c2185b;font-weight:800;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:pointer';
+  var caja = document.getElementById('pedidos-supabase');
+  if(caja) caja.prepend(btn);
+  else document.body.prepend(btn);
+  btn.addEventListener('click', async function(){
+    if(!confirm('¿Borrar todos los pedidos, incluidos los Cancelados?')) return;
+    // Borra los de Supabase
+    try{
+      await fetch('https://abudiawqfkvafypkniqd.supabase.co/rest/v1/pedidos?id=gt.0', {
+        method: 'DELETE',
+        headers: {'apikey': 'sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s', 'Authorization': 'Bearer sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s'}
+      });
+    }catch(e){}
+    // Borra los viejos de la memoria del teléfono
+    try{
+      localStorage.removeItem('pedidos_amada');
+      localStorage.removeItem('pedidos');
+      localStorage.removeItem('orders');
+    }catch(e){}
+    alert('Listo, ya se limpió todo.');
+    location.reload();
+  });
+  // Esconde los Cancelados de la vista principal para que no se hagan bolas
+  setInterval(function(){
+    document.querySelectorAll('*').forEach(function(el){
+      if(el.textContent && el.textContent.indexOf('Cancelado') !== -1 && el.tagName === 'DIV' && el.textContent.length < 500){
+        // No lo borra, solo lo esconde de la vista principal
+        if(el.closest('#pedidos-supabase') === null) el.style.display = 'none';
+      }
+    });
+  }, 2000);
+}, 1500);
 </script></body></html>
