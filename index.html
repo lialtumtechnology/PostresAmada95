@@ -734,4 +734,57 @@ window.location.href='https://wa.me/525652913020?text='+encodeURIComponent(msg);
 });
 }
 });
+</script><script>
+window.addEventListener('load',function(){
+var modal=document.getElementById('modal-products');
+if(!modal)return;
+modal.addEventListener('click',function(e){
+var btn=e.target.closest('[data-add]');
+if(!btn)return;
+e.preventDefault();e.stopPropagation();
+var card=btn.closest('[data-product]');
+if(!card)return;
+var cat=document.getElementById('modal-title')?document.getElementById('modal-title').textContent.trim():'';
+var prod=card.querySelector('h3')?card.querySelector('h3').textContent.trim():'Producto';
+var name=prod;
+if(cat&&prod.toLowerCase().indexOf(cat.toLowerCase().split(' ')[0])===-1){
+if(/fresas/i.test(cat))name='Fresas '+prod;
+else if(/gelatina/i.test(cat))name='Gelatina '+prod;
+else if(/vaso|postres/i.test(cat))name=cat+' '+prod;
+else name=cat+' '+prod;
+}
+var priceText=card.querySelector('.price')?card.querySelector('.price').textContent:'0';
+var price=parseFloat(priceText.replace(/[^0-9.]/g,''))||0;
+var variant=card.querySelector('.variant')?card.querySelector('.variant').value:'';
+var variety=card.querySelector('.variety')?card.querySelector('.variety').value:'';
+var topping=card.querySelector('.topping')?card.querySelector('.topping').value:'';
+var extraRaw=card.querySelector('.extra')?card.querySelector('.extra').value:'';
+var mousse=card.querySelector('.mousse')?card.querySelector('.mousse').value:'';
+var cakeFlavor=card.querySelector('.cake-flavor')?card.querySelector('.cake-flavor').value:'';
+var extraCost=0;
+var extraLabel='';
+if(extraRaw){
+var m=extraRaw.match(/\+\$(\d+)/);
+if(m)extraCost=parseInt(m[1],10);
+else if(extraRaw.trim()!=='')extraCost=5;
+extraLabel=extraRaw.replace(/\(\+\$\d+\)/,'').trim();
+}
+price=price+extraCost;
+var fullName=name+(variant?' · '+variant:'')+(variety?' · '+variety:'')+(cakeFlavor?' · '+cakeFlavor:'')+(mousse?' · Mousse '+mousse:'')+(topping?' · '+topping:'')+(extraLabel?' · Extra '+extraLabel+' (+$'+extraCost+')':'');
+var oldItem=cart.find(function(x){return x.key===fullName||x.name===fullName;});
+if(oldItem){oldItem.qty++;}
+else{cart.push({key:fullName,name:fullName,price:price,qty:1,details:''});}
+if(window.renderCart)window.renderCart();
+setTimeout(function(){
+var count=document.getElementById('count')?document.getElementById('count').textContent:'0';
+var total=document.getElementById('total')?document.getElementById('total').textContent:'';
+var pop=document.getElementById('popup-pedido');
+if(pop){
+var txt=document.getElementById('popup-text');
+if(txt)txt.textContent='Ya llevas '+count+' producto(s). Total: '+total;
+pop.style.display='flex';
+}
+},200);
+},true);
+});
 </script></body></html>
