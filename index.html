@@ -491,4 +491,22 @@ var s=document.createElement('style');
 s.textContent='.wrap{text-align:center!important} .wrap h2{font-size:28px!important;line-height:1.2} .wrap p{font-size:18px!important;line-height:1.5;max-width:520px;margin:10px auto}';
 document.head.appendChild(s);
 });
+</script><script>
+window.addEventListener('load',function(){
+var b=document.getElementById('send');
+if(!b)return;
+var n=b.cloneNode(true);
+b.replaceWith(n);
+n.addEventListener('click',function(){
+var name=document.getElementById('customer').value.trim();
+var phone=document.getElementById('phone').value.trim();
+var delivery=document.getElementById('delivery').value;
+var address=document.getElementById('address').value.trim();
+if(!name||!phone)return alert('Escribe tu nombre y teléfono.');
+if(delivery==='delivery'&&!/tultepec/i.test(address))return alert('La entrega a domicilio es únicamente dentro de Tultepec.');
+var total=document.getElementById('total').textContent;
+var msg='Hola, soy '+name+'. Pedido Repostería Amada. Total: '+total+'. Tel: '+phone;
+window.location.href='https://wa.me/525652913020?text='+encodeURIComponent(msg);
+});
+});
 </script></body></html>
