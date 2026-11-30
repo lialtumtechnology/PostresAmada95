@@ -83,12 +83,13 @@ function direccionLimpia(entrega){
   if(d.toLowerCase().indexOf('recojo') !== -1 || d.toLowerCase().indexOf('remolque') !== -1){
     return 'Repostería Amada, Tultepec Centro, Estado de México';
   }
-  d = d.split('Pago:')[0];
-  d = d.split('Pago')[0];
+  d = d.split('Pago:')[0].split('Pago')[0];
   d = d.replace(/Entrega:?/gi,'').replace(/Domicilio/gi,'').replace(/a domicilio/gi,'').trim();
-  d = d.replace(/^[,\s]+/, '').trim();
+  d = d.replace(/^[\s,]+/, '').trim();
   if(!d) d = entrega;
-  return d + ', Tultepec, Estado de México';
+  // Asegura que lleve Tultepec y CP si ya lo trae no lo duplica
+  if(d.toLowerCase().indexOf('tultepec') === -1) d = d + ', Tultepec, Estado de México';
+  return d;
 }
 async function cargar(){
   try{
@@ -111,7 +112,8 @@ async function cargar(){
       var tel = (p.telefono||'').replace(/[^0-9]/g,'');
       if(tel.length===10) tel = '52'+tel;
       var dirLimpia = direccionLimpia(p.entrega);
-      var mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dirLimpia);
+      // FIX: usar dir/?api=1&destination= para que Maps lo tome como DESTINO y no lo parta en 2 campos
+      var mapsLink = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dirLimpia);
       var botones = '';
       if(rolActual==='duena'){
         botones = '<div style="margin-top:10px">'
