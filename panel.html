@@ -1,0 +1,229 @@
+<html lang="es-MX"><head><style>* { -webkit-text-size-adjust: 118.33333333333333% !important; }</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel - Repostería Amada</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf5;color:#30252a;font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:#5b2338;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.login{background:#fff;border:1px solid #eadde0;border-radius:16px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.login h2{margin:0 0 8px}
+.login p{color:#786970;font-size:13px;margin:0 0 14px}
+.pin{display:flex;gap:8px;justify-content:center}
+.pin input{width:160px;padding:13px;border:1.5px solid #eadde0;border-radius:12px;font-size:18px;text-align:center}
+.pin button{padding:13px 18px;border:0;border-radius:12px;background:#702941;color:#fff;font-weight:800;cursor:pointer}
+.roles{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.roles button{padding:9px 14px;border:1.5px solid #eadde0;background:#fff;border-radius:99px;font-weight:700;cursor:pointer}
+.roles button.active{background:#702941;color:#fff;border-color:#702941}
+.card{background:#fff;border:1px solid #eadde0;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.04)}
+.card h3{margin:0 0 6px;font-size:17px}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.badge.nuevo{background:#fff3cd;color:#7a5a00}
+.badge.camino{background:#dbeafe;color:#1e40af}
+.badge.entregado{background:#dcfce7;color:#166534}
+.badge.listo{background:#e9d5ff;color:#6b21a8}
+.meta{font-size:13px;color:#786970;line-height:1.5;margin:8px 0}
+.items{margin:10px 0;background:#fdf2f5;border:1px solid #f0d0da;border-radius:12px;padding:10px 12px}
+.items div{padding:3px 0;border-bottom:1px dashed #eadde0}
+.items div:last-child{border-bottom:0}
+.tot{font-weight:800;font-size:16px;margin:8px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button,.btns a{flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;font-size:14px}
+.btn-confirm{background:#702941;color:#fff}
+.btn-camino{background:#1FA855;color:#fff}
+.btn-entregado{background:#111827;color:#fff}
+.btn-whats{background:#25D366;color:#fff}
+.btn-maps{background:#fff;color:#702941;border:1.5px solid #702941}
+.hint{font-size:12px;color:#786970;text-align:center;margin-top:10px}
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.topbar button{padding:9px 14px;border:1.5px solid #eadde0;background:#fff;border-radius:99px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>🧁 Repostería Amada</h1><p>Panel de Pedidos</p></header>
+<div class="wrap">
+  <div id="login" class="login">
+    <h2>¿Quién eres?</h2>
+    <p>Elige tu rol y escribe tu PIN</p>
+    <div class="roles">
+      <button id="rolDuena" class="active" type="button">Dueña</button>
+      <button id="rolRepa" type="button">Repartidor</button>
+    </div>
+    <div class="pin" style="margin-top:14px">
+      <input id="pin" inputmode="numeric" placeholder="PIN" maxlength="6">
+      <button id="entrar" type="button">Entrar</button>
+    </div>
+    <p style="margin-top:12px">Dueña: PIN 2826 · Repartidor: PIN 123456</p>
+    <p id="loginError" style="display:none;color:#b91c1c;font-weight:700"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="topbar">
+      <span id="quien" style="font-weight:800"></span>
+      <button id="salir" type="button">Salir</button>
+    </div>
+    <button id="refrescar" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#702941;color:#fff;font-weight:800">🔄 Actualizar pedidos</button>
+    <div id="lista"></div>
+    <p class="hint">Los pedidos se actualizan solos cada 10 segundos. No borres nada desde aquí.</p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://abudiawqfkvafypkniqd.supabase.co';
+const SUPABASE_KEY='sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s';
+let rol='duena';
+let pedidos=[];
+
+document.getElementById('rolDuena').onclick=()=>{ rol='duena'; document.getElementById('rolDuena').classList.add('active'); document.getElementById('rolRepa').classList.remove('active'); };
+document.getElementById('rolRepa').onclick=()=>{ rol='repartidor'; document.getElementById('rolRepa').classList.add('active'); document.getElementById('rolDuena').classList.remove('active'); };
+document.getElementById('entrar').onclick=()=>{
+  const pin=document.getElementById('pin').value.trim();
+  if(rol==='duena' && pin!=='2826'){ document.getElementById('loginError').style.display='block'; document.getElementById('loginError').textContent='PIN de dueña incorrecto'; return; }
+  if(rol==='repartidor' && pin!=='123456'){ document.getElementById('loginError').style.display='block'; document.getElementById('loginError').textContent='PIN de repartidor incorrecto'; return; }
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  document.getElementById('quien').textContent = rol==='duena' ? '👩‍🍳 Dueña' : '🛵 Repartidor';
+  cargar();
+  setInterval(cargar, 10000);
+};
+document.getElementById('salir').onclick=()=>{ location.reload(); };
+document.getElementById('refrescar').onclick=()=>cargar();
+
+async function cargar(){
+  try{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/pedidos?select=*&order=id.desc&limit=50', {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY}});
+    const d=await r.json();
+    pedidos=d||[];
+    render();
+  }catch(e){ console.warn(e); }
+}
+
+function limpiarTelefono(t){
+  let s=String(t||'').replace(/\D/g,'');
+  if(s.length===10) s='52'+s;
+  if(s.startsWith('52') && s.length===12) return s;
+  return s;
+}
+function productosDe(p){
+  let items=p.items;
+  // items puede venir como array, como string JSON, o como texto
+  try{
+    if(typeof items==='string'){
+      try{ items=JSON.parse(items); }catch{ return items; }
+    }
+    if(Array.isArray(items)){
+      return items.map(x=>{
+        if(typeof x==='string') return '• '+x;
+        const nombre=x.name || x.product_name || x.nombre || 'Producto';
+        const qty=x.qty || x.quantity || x.cantidad || 1;
+        const precio=x.price || x.unit_price || x.precio || 0;
+        return '• '+qty+' × '+nombre+(precio ? ' — $'+(precio*qty) : '');
+      }).join('\n');
+    }
+  }catch(e){}
+  return String(items||'');
+}
+function productosParaWhatsApp(p){
+  const txt=productosDe(p);
+  // Si ya viene con •, lo dejamos así. Si viene vacío, ponemos un genérico
+  if(txt) return txt;
+  return '• Tu pedido';
+}
+
+function render(){
+  const cont=document.getElementById('lista');
+  if(!pedidos.length){ cont.innerHTML='<p style="text-align:center;color:#786970;margin:20px 0">Aún no hay pedidos. Cuando llegue uno, aparece aquí.</p>'; return; }
+  cont.innerHTML=pedidos.map((p,i)=>{
+    const id=p.id;
+    const nombre=p.nombre||'Cliente';
+    const tel=p.telefono||'';
+    const estado=(p.estado||'nuevo').toLowerCase();
+    const badgeClass= estado.includes('camino') ? 'camino' : estado.includes('entregado') ? 'entregado' : estado.includes('listo') ? 'listo' : 'nuevo';
+    const badgeText= estado.includes('camino') ? 'En camino' : estado.includes('entregado') ? 'Entregado' : estado.includes('listo') ? 'Listo' : 'Nuevo';
+    const itemsHtml = (()=>{
+      let items=p.items;
+      try{ if(typeof items==='string') items=JSON.parse(items); }catch{}
+      if(Array.isArray(items)) return items.map(x=>{
+        if(typeof x==='string') return '<div>'+x+'</div>';
+        const n=x.name||x.product_name||x.nombre||'Producto';
+        const q=x.qty||x.quantity||1;
+        const pr=x.price||x.unit_price||0;
+        return '<div>'+q+' × '+n+' — $'+(pr*q)+'</div>';
+      }).join('');
+      return '<div>'+String(items||'')+'</div>';
+    })();
+    const entrega=p.entrega||'';
+    const pago=p.pago||'';
+    const notas=p.notas||'';
+    const total=p.total||'';
+    return '<div class="card">'
+      + '<h3>Pedido #'+id+' <span class="badge '+badgeClass+'">'+badgeText+'</span></h3>'
+      + '<div class="meta">👤 '+nombre+'<br>📞 '+tel+'<br>📍 '+entrega+'<br>💳 '+pago+'</div>'
+      + '<div class="items">'+itemsHtml+'</div>'
+      + '<div class="tot">Total: '+total+'</div>'
+      + (notas ? '<div class="meta">📝 '+notas+'</div>' : '')
+      + '<div class="btns">'
+      + (rol==='duena' ? '<button class="btn-confirm" onclick="cambiarEstado('+id+',\'Listo\')">✅ Confirmar pedido</button>' : '')
+      + '<button class="btn-camino" onclick="avisarEnCamino('+id+')">🛵 Va en camino - Avisar al cliente</button>'
+      + '<button class="btn-entregado" onclick="cambiarEstado('+id+',\'Entregado\')">📦 Marcar Entregado</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+async function cambiarEstado(id, nuevoEstado){
+  try{
+    await fetch(SUPABASE_URL+'/rest/v1/pedidos?id=eq.'+id, {
+      method:'PATCH',
+      headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY, 'Content-Type':'application/json', Prefer:'return=representation'},
+      body: JSON.stringify({estado: nuevoEstado})
+    });
+    cargar();
+  }catch(e){ alert('No se pudo cambiar el estado, intenta de nuevo'); }
+}
+
+function avisarEnCamino(id){
+  const p=pedidos.find(x=>x.id===id);
+  if(!p) return alert('No encontré el pedido');
+  const nombre=p.nombre||'Cliente';
+  const tel=limpiarTelefono(p.telefono);
+  if(!tel) return alert('Este pedido no tiene teléfono para avisar por WhatsApp');
+  const lista=productosParaWhatsApp(p);
+  // Mensaje nuevo que pediste: con los productos, no solo el número
+  const msg='Hola '+nombre+' 👋 tu pedido de Repostería Amada que consta de:\n'+lista+'\nya va en camino. ¡Muchas Gracias!';
+  // Primero marcar como En camino en Supabase, luego abrir WhatsApp
+  cambiarEstado(id, 'En camino').then(()=>{
+    window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
+  });
+}
+window.cambiarEstado=cambiarEstado;
+window.avisarEnCamino=avisarEnCamino;
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
