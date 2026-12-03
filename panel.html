@@ -1,0 +1,388 @@
+<html lang="es-MX"><head><style>* { -webkit-text-size-adjust: 118.33333333333333% !important; }</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel - Repostería Amada</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf5;color:#30252a;font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:#5b2338;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.login{background:#fff;border:1px solid #eadde0;border-radius:16px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.login h2{margin:0 0 8px}
+.login p{color:#786970;font-size:13px;margin:0 0 14px}
+.pin{display:flex;gap:8px;justify-content:center}
+.pin input{width:160px;padding:13px;border:1.5px solid #eadde0;border-radius:12px;font-size:18px;text-align:center}
+.pin button{padding:13px 18px;border:0;border-radius:12px;background:#702941;color:#fff;font-weight:800;cursor:pointer}
+.roles{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.roles button{padding:9px 14px;border:1.5px solid #eadde0;background:#fff;border-radius:99px;font-weight:700;cursor:pointer}
+.roles button.active{background:#702941;color:#fff;border-color:#702941}
+.card{background:#fff;border:1px solid #eadde0;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.04)}
+.card h3{margin:0 0 6px;font-size:17px}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.badge.nuevo{background:#fff3cd;color:#7a5a00}
+.badge.camino{background:#dbeafe;color:#1e40af}
+.badge.entregado{background:#dcfce7;color:#166534}
+.badge.listo{background:#e9d5ff;color:#6b21a8}
+.badge.cancelado{background:#fde8e8;color:#991b1b}
+.meta{font-size:13px;color:#786970;line-height:1.5;margin:8px 0}
+.items{margin:10px 0;background:#fdf2f5;border:1px solid #f0d0da;border-radius:12px;padding:10px 12px}
+.items div{padding:3px 0;border-bottom:1px dashed #eadde0}
+.items div:last-child{border-bottom:0}
+.tot{font-weight:800;font-size:16px;margin:8px 0}
+.seccion{font-weight:800;font-size:14px;margin:14px 0 6px;color:#702941}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button,.btns a{flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;font-size:14px}
+.btn-confirm{background:#702941;color:#fff}
+.btn-cancelar{background:#fff;color:#DC2626;border:2px solid #DC2626}
+.btn-camino{background:#1FA855;color:#fff}
+.btn-entregado{background:#DC2626;color:#fff}
+.btn-waze{background:#00BFFF;color:#fff}
+.btn-maps{background:#fff;color:#702941;border:1.5px solid #702941}
+.btn-call{background:#111827;color:#fff}
+.btn-ubi{background:#F59E0B;color:#fff}
+.btn-emergencia{background:#111827;color:#fff;border:2px solid #DC2626}
+.btn-whats{background:#25D366;color:#fff}
+.hint{font-size:12px;color:#786970;text-align:center;margin-top:10px}
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.topbar button{padding:9px 14px;border:1.5px solid #eadde0;background:#fff;border-radius:99px;font-weight:700;cursor:pointer}
+.filtros{display:flex;gap:8px;margin:12px 0}
+.filtros button{flex:1;padding:10px;border:1.5px solid #eadde0;background:#fff;border-radius:99px;font-weight:700;cursor:pointer}
+.filtros button.active{background:#702941;color:#fff;border-color:#702941}
+</style>
+</head>
+<body>
+<header><h1>🧁 Repostería Amada</h1><p>Panel de Pedidos</p></header>
+<div class="wrap">
+  <div id="login" class="login">
+    <h2>¿Quién eres?</h2>
+    <p>Dueña PIN 2826 · Repartidor PIN 123456</p>
+    <div class="roles">
+      <button id="rolDuena" class="active" type="button">👩‍🍳 Dueña</button>
+      <button id="rolRepa" type="button">🛵 Repartidor</button>
+    </div>
+    <div class="pin" style="margin-top:14px">
+      <input id="pin" inputmode="numeric" placeholder="PIN" maxlength="6">
+      <button id="entrar" type="button">Entrar</button>
+    </div>
+    <p id="loginError" style="display:none;color:#b91c1c;font-weight:700;margin-top:10px"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="topbar">
+      <span id="quien" style="font-weight:800"></span>
+      <div style="display:flex;gap:6px">
+        <button id="refrescar" type="button">🔄 Actualizar</button>
+        <button id="salir" type="button">Salir</button>
+      </div>
+    </div>
+    <div id="sonidoBox" style="background:#FEF3C7;border:2px solid #F59E0B;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px">
+      <div style="font-weight:800;font-size:15px">🔔 ¿Quieres que suene cuando llegue un pedido nuevo?</div>
+      <p style="margin:6px 0;font-size:13px;color:#786970">Dale clic una vez aquí y deja el panel abierto con volumen alto. Cuando entre un pedido, va a sonar y vibrar.</p>
+      <button id="activarSonido" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#F59E0B;color:#fff;font-weight:800;font-size:15px;cursor:pointer">🔔 Activar sonido de pedidos nuevos</button>
+      <p id="sonidoEstado" style="display:none;margin:8px 0 0;color:#166534;font-weight:800;font-size:13px">✅ Sonido activado. Deja esta pantalla abierta con volumen alto. Si entra un pedido, va a sonar.</p>
+    </div>
+    <div id="nuevoPedidoBanner" class="hidden" style="background:#DC2626;color:#fff;border-radius:12px;padding:14px;text-align:center;font-weight:800;font-size:16px;margin-bottom:12px;animation:parpadeo 1s infinite">🧁 ¡NUEVO PEDIDO! 🧁<br><span id="nuevoPedidoTexto" style="font-weight:400;font-size:13px"></span></div>
+    <style>@keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.7}}</style>
+    <div class="filtros">
+      <button id="btnHoy" class="active" type="button">📅 Solo hoy</button>
+      <button id="btnHistorial" type="button">🗂️ Historial / Ayer</button>
+    </div>
+    <div id="archivoInfo" class="hidden" style="background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:10px;font-size:13px;text-align:center;margin-bottom:12px"></div>
+    <div id="lista"></div>
+    <p class="hint">Se actualiza solo cada 10 segundos.</p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://abudiawqfkvafypkniqd.supabase.co';
+const SUPABASE_KEY='sb_publishable_Usv2Vc8lbYVe5qSMYhXbWA_7mIK-r5s';
+let rol='duena';
+let pedidos=[];
+let ultimoIdVisto=0;
+let sonidoActivado=false;
+let primerCarga=true;
+let mostrarSoloHoy=true;
+
+document.getElementById('rolDuena').onclick=()=>{ rol='duena'; document.getElementById('rolDuena').classList.add('active'); document.getElementById('rolRepa').classList.remove('active'); };
+document.getElementById('rolRepa').onclick=()=>{ rol='repartidor'; document.getElementById('rolRepa').classList.add('active'); document.getElementById('rolDuena').classList.remove('active'); };
+document.getElementById('entrar').onclick=()=>{
+  const pin=document.getElementById('pin').value.trim();
+  if(rol==='duena' && pin!=='2826'){ document.getElementById('loginError').style.display='block'; document.getElementById('loginError').textContent='PIN de dueña incorrecto'; return; }
+  if(rol==='repartidor' && pin!=='123456'){ document.getElementById('loginError').style.display='block'; document.getElementById('loginError').textContent='PIN de repartidor incorrecto'; return; }
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  document.getElementById('quien').textContent = rol==='duena' ? '👩‍🍳 Dueña' : '🛵 Repartidor';
+  cargar();
+  setInterval(cargar, 10000);
+};
+document.getElementById('salir').onclick=()=>{ location.reload(); };
+document.getElementById('refrescar').onclick=()=>cargar();
+document.getElementById('btnHoy').onclick=()=>{ mostrarSoloHoy=true; document.getElementById('btnHoy').classList.add('active'); document.getElementById('btnHistorial').classList.remove('active'); render(); };
+document.getElementById('btnHistorial').onclick=()=>{ mostrarSoloHoy=false; document.getElementById('btnHistorial').classList.add('active'); document.getElementById('btnHoy').classList.remove('active'); render(); };
+
+function fechaHoyMexico(){
+  const ahora=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Mexico_City'}));
+  return ahora.getFullYear()+'-'+String(ahora.getMonth()+1).padStart(2,'0')+'-'+String(ahora.getDate()).padStart(2,'0');
+}
+function fechaPedidoMexico(p){
+  if(!p.created_at) return fechaHoyMexico();
+  const f=new Date(p.created_at);
+  const mx=new Date(f.toLocaleString('en-US',{timeZone:'America/Mexico_City'}));
+  return mx.getFullYear()+'-'+String(mx.getMonth()+1).padStart(2,'0')+'-'+String(mx.getDate()).padStart(2,'0');
+}
+function esDeHoy(p){ return fechaPedidoMexico(p)===fechaHoyMexico(); }
+function limpiarTelefono(t){ return String(t||'').replace(/\D/g,'').replace(/^52/,'').replace(/^1/,''); }
+function limpiarDireccionParaMapa(d){ return String(d||'').replace(/#/g,'').replace(/Col\./g,'').trim(); }
+function detalleCompleto(x){
+  if(typeof x==='string') return x;
+  let base=x.name||x.product_name||x.nombre||'Producto';
+  let extras=[];
+  if(x.variant) extras.push(x.variant);
+  if(x.details) extras.push(x.details);
+  if(x.sabor) extras.push('Sabor: '+x.sabor);
+  if(x.sabores) extras.push('Sabores: '+x.sabores);
+  if(x.flavor) extras.push(x.flavor);
+  if(x.tamano) extras.push(x.tamano);
+  if(x.size) extras.push(x.size);
+  if(extras.length) base+=' - '+extras.join(' | ');
+  return base;
+}
+function productosDe(p){
+  let items=p.items;
+  try{ if(typeof items==='string') items=JSON.parse(items); }catch{}
+  if(!Array.isArray(items)) return String(items||'');
+  return items.map(x=>{
+    if(typeof x==='string') return '- '+x;
+    const q=x.qty||x.quantity||1;
+    return '- '+q+' x '+detalleCompleto(x);
+  }).join('\n');
+}
+
+async function cargar(){
+  try{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/pedidos?select=*&order=id.desc&limit=100', {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY}});
+    const d=await r.json();
+    pedidos=d||[];
+    const deAyer=pedidos.filter(p=>!esDeHoy(p));
+    const info=document.getElementById('archivoInfo');
+    if(info){
+      if(deAyer.length>0 && mostrarSoloHoy){
+        info.classList.remove('hidden');
+        info.innerHTML='Hay <b>'+deAyer.length+' pedidos de días anteriores</b> guardados en <b>Historial / Ayer</b>. Aquí solo ves los de hoy.';
+      } else { info.classList.add('hidden'); }
+    }
+    // Detectar pedido nuevo para sonar
+    if(pedidos.length){
+      const maxId = Math.max(...pedidos.map(x=>x.id||0));
+      if(!primerCarga && maxId > ultimoIdVisto){
+        const nuevo = pedidos.find(x=>x.id===maxId);
+        avisarNuevoPedido(nuevo);
+      }
+      ultimoIdVisto = Math.max(ultimoIdVisto, maxId);
+    }
+    primerCarga = false;
+    render();
+  }catch(e){ console.log(e); }
+
+function avisarNuevoPedido(p){
+  // Solo suena si la dueña activó el sonido
+  if(!sonidoActivado) return;
+  try{ if(navigator.vibrate) navigator.vibrate([500,200,500,200,500]); }catch(e){}
+  try{
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // Bip fuerte 3 veces
+    for(let i=0;i<3;i++){
+      const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value=880; o.type='sine';
+      const t0=audioCtx.currentTime + i*0.5;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.5, t0+0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+0.4);
+      o.start(t0); o.stop(t0+0.45);
+    }
+  }catch(e){}
+  try{
+    if('speechSynthesis' in window){
+      const u=new SpeechSynthesisUtterance('Nuevo pedido de Repostería Amada');
+      u.lang='es-MX'; u.rate=1; u.volume=1;
+      window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+  const banner=document.getElementById('nuevoPedidoBanner');
+  const texto=document.getElementById('nuevoPedidoTexto');
+  if(banner && p){
+    banner.classList.remove('hidden');
+    texto.textContent = 'Pedido #' + p.id + ' - ' + (p.nombre||'Cliente') + ' - ' + (p.total||'') + ' - Toca aquí para verlo';
+    banner.onclick=()=>{ banner.classList.add('hidden'); document.getElementById('lista').scrollIntoView({behavior:'smooth'}); };
+    setTimeout(()=>banner.classList.add('hidden'), 20000);
+  }
+}
+document.getElementById('activarSonido').onclick=()=>{
+  sonidoActivado=true;
+  // Desbloquear audio en el celular - hay que hacer un sonidito bajito para que el navegador deje sonar después
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.value=0.01; o.start(); o.stop(ctx.currentTime+0.1);
+  }catch(e){}
+  try{
+    if('speechSynthesis' in window){
+      const u=new SpeechSynthesisUtterance('Sonido activado');
+      u.lang='es-MX'; u.volume=0.5; window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+  document.getElementById('sonidoEstado').style.display='block';
+  document.getElementById('activarSonido').textContent='✅ Sonido activado';
+  document.getElementById('activarSonido').style.background='#166534';
+};
+}
+
+function render(){
+  const cont=document.getElementById('lista');
+  let listaMostrar = mostrarSoloHoy ? pedidos.filter(p=>esDeHoy(p)) : pedidos;
+  // REPARTIDOR: solo ve pedidos CONFIRMADOS por la dueña. Los nuevos / pendientes de transferencia NO los ve, para que no salga a entregar sin pago.
+  if(rol==='repartidor'){
+    listaMostrar = listaMostrar.filter(p=>{
+      const e=(p.estado||'nuevo').toLowerCase();
+      return e.includes('listo') || e.includes('confirmado') || e.includes('camino') || e.includes('entregado');
+    });
+  }
+  if(!listaMostrar.length){
+    if(rol==='repartidor'){
+      cont.innerHTML='<p style="text-align:center;color:#786970;margin:20px 0">No hay pedidos confirmados todavía. 🛵<br>Cuando la dueña confirme uno, aparece aquí.<br><span style="font-size:12px">Si es transferencia, la dueña lo confirma hasta que le caiga el dinero.</span></p>';
+    } else if(mostrarSoloHoy) cont.innerHTML='<p style="text-align:center;color:#786970;margin:20px 0">No hay pedidos de hoy todavía. 🧁<br>Cuando llegue uno, aparece aquí. Los de ayer están guardados en <b>Historial / Ayer</b>.</p>';
+    else cont.innerHTML='<p style="text-align:center;color:#786970;margin:20px 0">No hay pedidos en historial.</p>';
+    return;
+  }
+  cont.innerHTML=listaMostrar.map((p)=>{
+    const id=p.id;
+    const nombre=p.nombre||'Cliente';
+    const tel=p.telefono||'';
+    const telLimpio=limpiarTelefono(tel);
+    const estado=(p.estado||'nuevo').toLowerCase();
+    const badgeClass= estado.includes('cancelado') ? 'cancelado' : estado.includes('camino') ? 'camino' : estado.includes('entregado') ? 'entregado' : estado.includes('listo') || estado.includes('confirmado') ? 'listo' : 'nuevo';
+    const badgeText= estado.includes('cancelado') ? 'Cancelado' : estado.includes('camino') ? 'En camino' : estado.includes('entregado') ? 'Entregado' : estado.includes('listo') || estado.includes('confirmado') ? 'Listo / Confirmado' : 'Nuevo';
+    let itemsHtml='';
+    let items=p.items;
+    try{ if(typeof items==='string') items=JSON.parse(items); }catch{}
+    if(Array.isArray(items)) itemsHtml=items.map(x=>{
+      if(typeof x==='string') return '<div>'+x+'</div>';
+      const texto=detalleCompleto(x);
+      const q=x.qty||x.quantity||1;
+      const pr=x.price||x.unit_price||0;
+      return '<div><b>'+q+' × '+texto+'</b> — $'+(pr*q)+'</div>';
+    }).join('');
+    else itemsHtml='<div>'+String(items||'')+'</div>';
+    const entrega=p.entrega||'';
+    const pago=p.pago||'';
+    const notas=p.notas||'';
+    const total=p.total||'';
+    const dirLimpia=limpiarDireccionParaMapa(entrega);
+    const esRecojo = /remolque|recojo/i.test(entrega);
+    const mapsUrl = esRecojo ? 'https://maps.app.goo.gl/aMU7NnAdoMHZuU778?g_st=ic' : 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dirLimpia);
+    const wazeUrl = esRecojo ? 'https://waze.com/ul?q='+encodeURIComponent('Reposteria Amada Tultepec') : 'https://waze.com/ul?q='+encodeURIComponent(dirLimpia);
+
+    const esTransferencia = /transfer/i.test(pago);
+    const esNuevo = estado.includes('nuevo') || estado==='pendiente';
+    const bannerTransfer = (esTransferencia && esNuevo) ? '<div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:10px;font-size:13px;line-height:1.4;margin:8px 0">⏳ <b>TRANSFERENCIA PENDIENTE</b><br>No le des <b>Confirmar</b> hasta que te caiga el dinero.<br>Revisa tu app del banco o pídele comprobante por WhatsApp al cliente.<br>Si no cae, dale <b>Cancelar</b>.</div>' : (esTransferencia ? '<div style="background:#DCFCE7;border:1px solid #22C55E;border-radius:10px;padding:8px;font-size:12px;margin:8px 0">💳 Pago por transferencia - Ya confirmado por dueña</div>' : '');
+
+    let botones='';
+    if(rol==='duena'){
+      const textoConfirmar = (esTransferencia && esNuevo) ? '✅ Ya cayó el dinero - Confirmar pedido' : '✅ Confirmar pedido';
+      botones=
+        '<div class="seccion">👩‍🍳 Dueña</div>'
+        +'<div class="btns">'
+        +'<button class="btn-confirm" onclick="confirmarPedido('+id+')">'+textoConfirmar+'</button>'
+        +'<button class="btn-cancelar" onclick="cancelarPedido('+id+')">❌ Cancelar pedido</button>'
+        +'</div>';
+    } else {
+      botones=
+        '<div class="seccion">🛵 Repartidor - Avisar y llegar</div>'
+        +'<div class="btns">'
+        +'<button class="btn-camino" onclick="avisarEnCamino('+id+')">🛵 Va en camino - Avisar al cliente</button>'
+        +'<a class="btn-waze" href="'+wazeUrl+'" target="_blank">🚗 Abrir Waze</a>'
+        +'<a class="btn-maps" href="'+mapsUrl+'" target="_blank">🗺️ Abrir Google Maps</a>'
+        +'<a class="btn-call" href="tel:+52'+telLimpio+'">📞 Llamar al cliente</a>'
+        +'<button class="btn-ubi" onclick="pedirUbicacion('+id+')">📍 Pedir ubicación</button>'
+        +'<button class="btn-entregado" onclick="cambiarEstado('+id+',\'Entregado\')">📦 Marcar Entregado</button>'
+        +'<a class="btn-emergencia" href="tel:911">🚨 EMERGENCIA - Llamar al 911</a>'
+        +'</div>';
+    }
+
+    return '<div class="card">'
+      + '<h3>Pedido #'+id+' <span class="badge '+badgeClass+'">'+badgeText+'</span></h3>'
+      + '<div class="meta">👤 '+nombre+'<br>📞 '+tel+'<br>📍 '+entrega+'<br>💳 '+pago+'</div>'
+      + bannerTransfer
+      + '<div class="items">'+itemsHtml+'</div>'
+      + '<div class="tot">Total: '+total+'</div>'
+      + (notas ? '<div class="meta">📝 '+notas+'</div>' : '')
+      + botones
+      + '</div>';
+  }).join('');
+}
+
+async function cambiarEstado(id, nuevoEstado){
+  try{
+    await fetch(SUPABASE_URL+'/rest/v1/pedidos?id=eq.'+id, {
+      method:'PATCH',
+      headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY, 'Content-Type':'application/json', Prefer:'return=representation'},
+      body: JSON.stringify({estado: nuevoEstado})
+    });
+    cargar();
+  }catch(e){ alert('No se pudo cambiar el estado, intenta de nuevo'); }
+}
+function confirmarPedido(id){ cambiarEstado(id,'Listo'); }
+function cancelarPedido(id){
+  if(!confirm('¿Seguro que quieres cancelar este pedido?')) return;
+  cambiarEstado(id,'Cancelado');
+}
+function avisarEnCamino(id){
+  const p=pedidos.find(x=>x.id===id);
+  if(!p) return alert('No encontré el pedido');
+  const nombre=p.nombre||'Cliente';
+  const tel=limpiarTelefono(p.telefono);
+  if(!tel) return alert('Este pedido no tiene teléfono');
+  const lista=productosDe(p);
+  const msg='Hola '+nombre+' 👋 tu pedido de Repostería Amada que consta de:\n'+lista+'\nya va en camino. ¡Muchas Gracias!';
+  cambiarEstado(id,'En camino').then(()=>{
+    window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent(msg), '_blank');
+  });
+}
+function pedirUbicacion(id){
+  const p=pedidos.find(x=>x.id===id);
+  if(!p) return;
+  const nombre=p.nombre||'Cliente';
+  const tel=limpiarTelefono(p.telefono);
+  const msg='Hola '+nombre+' 👋 soy el repartidor de Repostería Amada, ¿me puedes compartir tu ubicación por WhatsApp para llegar más rápido? Gracias!';
+  window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent(msg), '_blank');
+}
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
